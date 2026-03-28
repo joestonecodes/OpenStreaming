@@ -1,0 +1,27 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]:
+        - paragraph [ref=e5]: OpenStream guest invite
+        - heading "Weekly Control Room" [level=1] [ref=e22]
+        - paragraph [ref=e7]: Seeded control room for guest invites, greenroom management, and scene switching.
+        - generic [ref=e8]:
+          - generic [ref=e9]:
+            - paragraph [ref=e10]: Workspace
+            - paragraph [ref=e11]: Demo Studio
+          - generic [ref=e12]:
+            - paragraph [ref=e13]: Role
+            - paragraph [ref=e14]: GUEST
+          - generic [ref=e15]:
+            - paragraph [ref=e16]: Expires
+            - paragraph [ref=e17]: 4/3/2026, 3:34:55 PM
+      - generic [ref=e18]:
+        - paragraph [ref=e19]: Guest join
+        - generic [ref=e23]:
+          - generic [ref=e24]:
+            - generic [ref=e25]: Display name
+            - textbox "Display name" [ref=e26]:
+              - /placeholder: Your on-air name
+              - text: Browser smoke guest
+          - button "Join greenroom" [ref=e27] [cursor=pointer]
+  - alert [ref=e21]

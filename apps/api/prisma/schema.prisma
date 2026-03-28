@@ -1,0 +1,477 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum InvitationType {
+  EMAIL
+  LINK
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum CredentialType {
+  PERSONAL_ACCESS_TOKEN
+  WORKSPACE_API_KEY
+}
+
+enum DestinationProvider {
+  CUSTOM_RTMP
+}
+
+enum BroadcastEventStatus {
+  DRAFT
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum BroadcastEventMode {
+  LIVE_STUDIO
+  PRE_RECORDED
+}
+
+enum BroadcastEventPrivacy {
+  PUBLIC
+  UNLISTED
+  PRIVATE
+}
+
+enum StudioStatus {
+  DRAFT
+  REHEARSAL
+  LIVE
+  ENDED
+}
+
+enum StudioRole {
+  HOST
+  PRODUCER
+  GUEST
+}
+
+enum StudioParticipantType {
+  MEMBER
+  GUEST
+}
+
+enum StudioParticipantState {
+  GREENROOM
+  BACKSTAGE
+  ON_STAGE
+  REMOVED
+  LEFT
+}
+
+enum StudioLayout {
+  SINGLE
+  INTERVIEW
+  GRID
+  SCREEN_SHARE
+  PIP
+  MEDIA
+}
+
+model User {
+  id                     String                   @id @default(cuid())
+  email                  String                   @unique
+  name                   String
+  passwordHash           String
+  emailVerifiedAt        DateTime?
+  isInstanceAdmin        Boolean                  @default(false)
+  preferences            Json                     @default("{}")
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
+  sessions               Session[]
+  emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens    PasswordResetToken[]
+  memberships            Membership[]
+  sentInvitations        Invitation[]             @relation("InvitationSender")
+  apiCredentials         ApiCredential[]
+  assets                 Asset[]                  @relation("AssetUploader")
+  createdDestinations    Destination[]            @relation("DestinationCreator")
+  createdEvents          BroadcastEvent[]         @relation("BroadcastEventCreator")
+  createdStudios         Studio[]                 @relation("StudioCreator")
+  createdStudioScenes    StudioScene[]            @relation("StudioSceneCreator")
+  createdStudioInvites   StudioInvite[]           @relation("StudioInviteCreator")
+  studioParticipants     StudioParticipant[]      @relation("StudioParticipantUser")
+  auditLogs              AuditLog[]               @relation("AuditActor")
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  csrfToken  String
+  userAgent  String?
+  ipAddress  String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  lastSeenAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model EmailVerificationToken {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Workspace {
+  id                 String             @id @default(cuid())
+  name               String
+  slug               String             @unique
+  description        String?
+  tier               String             @default("community")
+  settings           Json               @default("{}")
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  memberships        Membership[]
+  roles              Role[]
+  invitations        Invitation[]
+  auditLogs          AuditLog[]
+  apiCredentials     ApiCredential[]
+  webhookEndpoints   WebhookEndpoint[]
+  assets             Asset[]
+  destinations       Destination[]
+  broadcastEvents    BroadcastEvent[]
+  studios            Studio[]
+  entitlementGrants  EntitlementGrant[]
+}
+
+model Role {
+  id          String       @id @default(cuid())
+  workspaceId String
+  key         String
+  name        String
+  description String
+  isSystem    Boolean      @default(false)
+  permissions Json
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  memberships Membership[]
+  invitations Invitation[]
+
+  @@unique([workspaceId, key])
+}
+
+model Membership {
+  id          String           @id @default(cuid())
+  userId       String
+  workspaceId  String
+  roleId       String
+  status       MembershipStatus @default(ACTIVE)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace     Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  role         Role             @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+}
+
+model Invitation {
+  id             String           @id @default(cuid())
+  workspaceId     String
+  roleId          String
+  invitedById     String?
+  email           String?
+  inviteType      InvitationType
+  tokenHash       String           @unique
+  status          InvitationStatus @default(PENDING)
+  expiresAt       DateTime
+  acceptedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  workspace       Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  role            Role             @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  invitedBy       User?            @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId])
+}
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  workspaceId String?
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String
+  metadata   Json      @default("{}")
+  createdAt  DateTime  @default(now())
+  workspace   Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  actor      User?     @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+}
+
+model ApiCredential {
+  id          String         @id @default(cuid())
+  userId       String?
+  workspaceId  String?
+  name        String
+  type        CredentialType
+  prefix      String
+  secretHash  String         @unique
+  scopes      Json
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  lastUsedAt  DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  user        User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace?     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([workspaceId])
+}
+
+model WebhookEndpoint {
+  id                  String    @id @default(cuid())
+  workspaceId         String
+  name                String
+  url                 String
+  secretEncrypted     String
+  events              Json
+  isActive            Boolean   @default(true)
+  lastDeliveryAt      DateTime?
+  failedDeliveryCount Int       @default(0)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+model Asset {
+  id           String    @id @default(cuid())
+  workspaceId   String
+  uploadedById  String
+  name         String
+  objectKey    String    @unique
+  kind         String
+  contentType  String
+  sizeBytes    Int
+  checksum     String?
+  status       String
+  metadata     Json      @default("{}")
+  deletedAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  uploadedBy   User      @relation("AssetUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  eventThumbnails BroadcastEvent[] @relation("BroadcastEventThumbnail")
+  eventPrerecordedSources BroadcastEvent[] @relation("BroadcastEventPrerecorded")
+  eventCountdownAssets BroadcastEvent[] @relation("BroadcastEventCountdown")
+
+  @@index([workspaceId, createdAt])
+}
+
+model Destination {
+  id                 String              @id @default(cuid())
+  workspaceId         String
+  createdById         String
+  provider           DestinationProvider
+  name               String
+  rtmpUrl            String
+  streamKeyEncrypted String
+  lastTestedAt       DateTime?
+  lastTestStatus     String?
+  retryPolicy        Json                @default("{\"maxAttempts\":3,\"backoffMs\":1500}")
+  metadata           Json                @default("{}")
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy          User                @relation("DestinationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  eventMappings      BroadcastEventDestination[]
+
+  @@index([workspaceId])
+}
+
+model EntitlementGrant {
+  id          String    @id @default(cuid())
+  workspaceId  String
+  featureKey  String
+  enabled     Boolean
+  limitValue  Int?
+  source      String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, featureKey])
+}
+
+model BroadcastEvent {
+  id                  String                @id @default(cuid())
+  workspaceId         String
+  studioId            String?
+  createdById         String
+  duplicatedFromId    String?
+  thumbnailAssetId    String?
+  prerecordedAssetId  String?
+  countdownAssetId    String?
+  seriesId            String?
+  title               String
+  slug                String
+  description         String?
+  status              BroadcastEventStatus  @default(DRAFT)
+  mode                BroadcastEventMode    @default(LIVE_STUDIO)
+  privacy             BroadcastEventPrivacy @default(UNLISTED)
+  scheduledFor        DateTime?
+  expectedDurationMin Int?
+  tags                Json                  @default("[]")
+  metadata            Json                  @default("{}")
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  workspace           Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  studio              Studio?               @relation(fields: [studioId], references: [id], onDelete: SetNull)
+  createdBy           User                  @relation("BroadcastEventCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  duplicatedFrom      BroadcastEvent?       @relation("BroadcastEventDuplicate", fields: [duplicatedFromId], references: [id], onDelete: SetNull)
+  duplicates          BroadcastEvent[]      @relation("BroadcastEventDuplicate")
+  thumbnailAsset      Asset?                @relation("BroadcastEventThumbnail", fields: [thumbnailAssetId], references: [id], onDelete: SetNull)
+  prerecordedAsset    Asset?                @relation("BroadcastEventPrerecorded", fields: [prerecordedAssetId], references: [id], onDelete: SetNull)
+  countdownAsset      Asset?                @relation("BroadcastEventCountdown", fields: [countdownAssetId], references: [id], onDelete: SetNull)
+  destinations        BroadcastEventDestination[]
+
+  @@unique([workspaceId, slug])
+  @@index([workspaceId, scheduledFor])
+  @@index([workspaceId, status])
+  @@index([seriesId])
+}
+
+model BroadcastEventDestination {
+  id            String         @id @default(cuid())
+  eventId        String
+  destinationId  String
+  position      Int            @default(0)
+  metadata      Json           @default("{}")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  event         BroadcastEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  destination   Destination    @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+
+  @@unique([eventId, destinationId])
+  @@index([destinationId])
+}
+
+model Studio {
+  id            String        @id @default(cuid())
+  workspaceId    String
+  createdById    String
+  activeSceneId  String?
+  name          String
+  description   String?
+  status        StudioStatus  @default(DRAFT)
+  isReusable    Boolean       @default(true)
+  settings      Json          @default("{}")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  workspace      Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy     User          @relation("StudioCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  activeScene   StudioScene?  @relation("ActiveStudioScene", fields: [activeSceneId], references: [id], onDelete: SetNull)
+  broadcastEvents BroadcastEvent[]
+  scenes        StudioScene[] @relation("StudioScenes")
+  invites       StudioInvite[]
+  participants  StudioParticipant[]
+
+  @@index([workspaceId, createdAt])
+}
+
+model StudioScene {
+  id              String    @id @default(cuid())
+  studioId        String
+  createdById     String?
+  name            String
+  layout          StudioLayout
+  config          Json      @default("{}")
+  position        Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  studio          Studio    @relation("StudioScenes", fields: [studioId], references: [id], onDelete: Cascade)
+  createdBy       User?     @relation("StudioSceneCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  activeForStudio Studio[]  @relation("ActiveStudioScene")
+
+  @@index([studioId, position])
+}
+
+model StudioInvite {
+  id          String             @id @default(cuid())
+  studioId    String
+  createdById String?
+  role        StudioRole         @default(GUEST)
+  email       String?
+  label       String?
+  tokenHash   String             @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime           @default(now())
+  studio      Studio             @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  createdBy   User?              @relation("StudioInviteCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  participants StudioParticipant[]
+
+  @@index([studioId, createdAt])
+}
+
+model StudioParticipant {
+  id              String                 @id @default(cuid())
+  studioId        String
+  inviteId        String?
+  userId          String?
+  accessTokenHash String?                @unique
+  displayName     String
+  participantType StudioParticipantType
+  role            StudioRole
+  state           StudioParticipantState @default(GREENROOM)
+  isReady         Boolean                @default(false)
+  notes           String?
+  joinedAt        DateTime               @default(now())
+  lastSeenAt      DateTime?
+  leftAt          DateTime?
+  metadata        Json                   @default("{}")
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  studio          Studio                 @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  invite          StudioInvite?          @relation(fields: [inviteId], references: [id], onDelete: SetNull)
+  user            User?                  @relation("StudioParticipantUser", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([studioId, state])
+  @@index([studioId, role])
+}

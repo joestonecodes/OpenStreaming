@@ -1,0 +1,21 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e3]:
+      - generic [ref=e4]:
+        - paragraph [ref=e5]: OpenStream guest invite
+        - heading "Join the studio" [level=1] [ref=e6]
+        - paragraph [ref=e7]: Enter your display name, join the greenroom, and wait for the host to move you backstage or on stage.
+        - generic [ref=e8]:
+          - generic [ref=e9]:
+            - paragraph [ref=e10]: Workspace
+            - paragraph [ref=e11]: …
+          - generic [ref=e12]:
+            - paragraph [ref=e13]: Role
+            - paragraph [ref=e14]: Guest
+          - generic [ref=e15]:
+            - paragraph [ref=e16]: Expires
+            - paragraph [ref=e17]: …
+      - generic [ref=e18]:
+        - paragraph [ref=e19]: Guest join
+        - paragraph [ref=e20]: Loading studio link…
+  - alert [ref=e21]

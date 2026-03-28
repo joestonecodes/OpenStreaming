@@ -1,0 +1,26 @@
+- generic [active] [ref=e1]:
+  - alert [ref=e21]
+  - main [ref=e28]:
+    - generic [ref=e29]:
+      - generic [ref=e30]:
+        - generic [ref=e31]:
+          - paragraph [ref=e32]: Greenroom
+          - generic [ref=e33]: Greenroom
+        - heading "Weekly Control Room" [level=1] [ref=e34]
+        - paragraph [ref=e35]: You are signed in as Browser smoke guest. The host can move you between greenroom, backstage, and on stage in real time.
+        - generic [ref=e36]:
+          - generic [ref=e37]:
+            - paragraph [ref=e38]: Ready state
+            - paragraph [ref=e39]: Needs a moment
+          - generic [ref=e40]:
+            - paragraph [ref=e41]: Live scene
+            - paragraph [ref=e42]: Host Focus
+          - generic [ref=e43]:
+            - paragraph [ref=e44]: Studio status
+            - paragraph [ref=e45]: Rehearsal
+      - generic [ref=e46]:
+        - paragraph [ref=e47]: Guest controls
+        - generic [ref=e48]:
+          - button "I'm ready" [ref=e49] [cursor=pointer]
+          - button "Need a moment" [disabled] [ref=e50]
+          - button "Leave studio" [ref=e51] [cursor=pointer]

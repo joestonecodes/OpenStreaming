@@ -1,0 +1,44 @@
+{
+  "name": "@openstream/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "pnpm --filter @openstream/shared build && tsc -p tsconfig.json",
+    "start": "node dist/apps/api/src/index.js",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "pnpm --filter @openstream/shared build && vitest run",
+    "format": "node -e \"process.exit(0)\"",
+    "prisma": "prisma",
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
+    "@aws-sdk/s3-request-presigner": "^3.750.0",
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/cors": "^11.0.1",
+    "@fastify/rate-limit": "^10.3.0",
+    "@fastify/sensible": "^6.0.3",
+    "@openstream/shared": "workspace:*",
+    "@prisma/client": "^6.5.0",
+    "argon2": "^0.41.1",
+    "bullmq": "^5.48.1",
+    "fastify": "^5.2.1",
+    "ioredis": "^5.4.2",
+    "livekit-server-sdk": "^2.15.0",
+    "nodemailer": "^6.10.0",
+    "pino": "^9.6.0",
+    "ws": "^8.20.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/ws": "^8.18.1",
+    "prisma": "^6.5.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.7"
+  }
+}

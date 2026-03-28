@@ -1,0 +1,224 @@
+- generic [active] [ref=e1]:
+  - alert [ref=e2]
+  - generic [ref=e4]:
+    - complementary [ref=e5]:
+      - generic [ref=e6]:
+        - paragraph [ref=e7]: OpenStream
+        - heading "Control Room" [level=1] [ref=e8]
+        - paragraph [ref=e9]: Self-hosted studio operations without the SaaS lock-in.
+      - generic [ref=e10]:
+        - paragraph [ref=e11]: Active Workspace
+        - combobox [ref=e12]:
+          - option "Demo Studio" [selected]
+      - navigation [ref=e13]:
+        - link "Dashboard" [ref=e14] [cursor=pointer]:
+          - /url: /app
+          - img [ref=e15]
+          - text: Dashboard
+        - link "Studios" [ref=e20] [cursor=pointer]:
+          - /url: /app/studios
+          - img [ref=e21]
+          - text: Studios
+        - link "Events" [ref=e26] [cursor=pointer]:
+          - /url: /app/events
+          - img [ref=e27]
+          - text: Events
+        - link "Workspaces" [ref=e29] [cursor=pointer]:
+          - /url: /app/workspaces
+          - img [ref=e30]
+          - text: Workspaces
+        - link "Team" [ref=e34] [cursor=pointer]:
+          - /url: /app/team
+          - img [ref=e35]
+          - text: Team
+        - link "Destinations" [ref=e40] [cursor=pointer]:
+          - /url: /app/destinations
+          - img [ref=e41]
+          - text: Destinations
+        - link "Assets" [ref=e47] [cursor=pointer]:
+          - /url: /app/assets
+          - img [ref=e48]
+          - text: Assets
+        - link "Audit" [ref=e51] [cursor=pointer]:
+          - /url: /app/audit
+          - img [ref=e52]
+          - text: Audit
+        - link "API Keys" [ref=e55] [cursor=pointer]:
+          - /url: /app/api
+          - img [ref=e56]
+          - text: API Keys
+        - link "Webhooks" [ref=e59] [cursor=pointer]:
+          - /url: /app/webhooks
+          - img [ref=e60]
+          - text: Webhooks
+        - link "Entitlements" [ref=e64] [cursor=pointer]:
+          - /url: /app/entitlements
+          - img [ref=e65]
+          - text: Entitlements
+        - link "Settings" [ref=e67] [cursor=pointer]:
+          - /url: /app/settings
+          - img [ref=e68]
+          - text: Settings
+        - link "Security" [ref=e71] [cursor=pointer]:
+          - /url: /app/security
+          - img [ref=e72]
+          - text: Security
+        - link "Admin" [ref=e74] [cursor=pointer]:
+          - /url: /app/admin
+          - img [ref=e75]
+          - text: Admin
+      - generic [ref=e77]:
+        - paragraph [ref=e78]: Demo Producer
+        - paragraph [ref=e79]: demo@openstream.local
+        - button "Sign out" [ref=e80] [cursor=pointer]
+    - main [ref=e81]:
+      - generic [ref=e383]:
+        - generic [ref=e385]:
+          - generic [ref=e386]:
+            - paragraph [ref=e387]: Event Scheduler
+            - heading "Schedule live shows and pre-recorded drops" [level=1] [ref=e388]
+            - paragraph [ref=e389]: Plan destinations, attach thumbnails and countdown media, generate recurring series, and move from draft to go-live without leaving the workspace.
+          - generic [ref=e390]: 0 upcoming
+        - generic [ref=e391]:
+          - generic [ref=e392]:
+            - generic [ref=e393]:
+              - generic [ref=e394]:
+                - paragraph [ref=e395]: Calendar
+                - heading "March 2026" [level=2] [ref=e396]
+              - generic [ref=e397]:
+                - button "Previous" [ref=e398] [cursor=pointer]
+                - button "Next" [ref=e399] [cursor=pointer]
+            - generic [ref=e400]:
+              - generic [ref=e401]: Sun
+              - generic [ref=e402]: Mon
+              - generic [ref=e403]: Tue
+              - generic [ref=e404]: Wed
+              - generic [ref=e405]: Thu
+              - generic [ref=e406]: Fri
+              - generic [ref=e407]: Sat
+            - generic [ref=e408]:
+              - paragraph [ref=e410]: "1"
+              - paragraph [ref=e412]: "2"
+              - paragraph [ref=e414]: "3"
+              - paragraph [ref=e416]: "4"
+              - paragraph [ref=e418]: "5"
+              - paragraph [ref=e420]: "6"
+              - paragraph [ref=e422]: "7"
+              - paragraph [ref=e424]: "8"
+              - paragraph [ref=e426]: "9"
+              - paragraph [ref=e428]: "10"
+              - paragraph [ref=e430]: "11"
+              - paragraph [ref=e432]: "12"
+              - paragraph [ref=e434]: "13"
+              - paragraph [ref=e436]: "14"
+              - paragraph [ref=e438]: "15"
+              - paragraph [ref=e440]: "16"
+              - paragraph [ref=e442]: "17"
+              - paragraph [ref=e444]: "18"
+              - paragraph [ref=e446]: "19"
+              - paragraph [ref=e448]: "20"
+              - paragraph [ref=e450]: "21"
+              - paragraph [ref=e452]: "22"
+              - paragraph [ref=e454]: "23"
+              - paragraph [ref=e456]: "24"
+              - paragraph [ref=e458]: "25"
+              - paragraph [ref=e460]: "26"
+              - paragraph [ref=e462]: "27"
+              - paragraph [ref=e464]: "28"
+              - paragraph [ref=e466]: "29"
+              - paragraph [ref=e468]: "30"
+              - paragraph [ref=e470]: "31"
+              - paragraph [ref=e472]: "1"
+              - paragraph [ref=e474]: "2"
+              - paragraph [ref=e476]: "3"
+              - paragraph [ref=e478]: "4"
+              - paragraph [ref=e480]: "5"
+              - paragraph [ref=e482]: "6"
+              - paragraph [ref=e484]: "7"
+              - paragraph [ref=e486]: "8"
+              - paragraph [ref=e488]: "9"
+              - paragraph [ref=e490]: "10"
+              - paragraph [ref=e492]: "11"
+          - generic [ref=e493]:
+            - paragraph [ref=e494]: Create event
+            - generic [ref=e495]:
+              - generic [ref=e496]:
+                - generic [ref=e497]: Event title
+                - textbox "Event title" [ref=e498]:
+                  - /placeholder: Weekly Creator Roundtable
+              - generic [ref=e499]:
+                - generic [ref=e500]: Description
+                - textbox "Description" [ref=e501]:
+                  - /placeholder: Run of show, talking points, CTA, and guest notes.
+              - generic [ref=e502]:
+                - generic [ref=e503]: Event mode
+                - combobox "Event mode" [ref=e504]:
+                  - option "Live studio" [selected]
+                  - option "Pre-recorded"
+              - generic [ref=e505]:
+                - generic [ref=e506]:
+                  - generic [ref=e507]: Privacy
+                  - combobox "Privacy" [ref=e508]:
+                    - option "Public"
+                    - option "Unlisted" [selected]
+                    - option "Private"
+                - generic [ref=e509]:
+                  - generic [ref=e510]: Scheduled time
+                  - textbox "Scheduled time" [ref=e511]: 2026-03-27T20:17
+              - generic [ref=e512]:
+                - generic [ref=e513]:
+                  - generic [ref=e514]: Expected duration (min)
+                  - spinbutton "Expected duration (min)" [ref=e515]: "45"
+                - generic [ref=e516]:
+                  - generic [ref=e517]: Tags
+                  - textbox "Tags" [ref=e518]:
+                    - /placeholder: podcast, community, launch
+              - generic [ref=e519]:
+                - generic [ref=e520]: Studio
+                - combobox "Studio" [ref=e521]:
+                  - option "Choose a studio" [selected]
+              - generic [ref=e522]:
+                - generic [ref=e523]:
+                  - generic [ref=e524]: Thumbnail
+                  - combobox "Thumbnail" [ref=e525]:
+                    - option "No thumbnail" [selected]
+                - generic [ref=e526]:
+                  - generic [ref=e527]: Countdown media
+                  - combobox "Countdown media" [ref=e528]:
+                    - option "No countdown media" [selected]
+              - generic [ref=e529]:
+                - generic [ref=e530]:
+                  - generic [ref=e531]: Recurrence
+                  - combobox "Recurrence" [ref=e532]:
+                    - option "None" [selected]
+                    - option "Daily"
+                    - option "Weekly"
+                    - option "Monthly"
+                - generic [ref=e533]:
+                  - generic [ref=e534]: Occurrences
+                  - spinbutton "Occurrences" [ref=e535]: "1"
+              - generic [ref=e536]:
+                - generic [ref=e537]:
+                  - generic [ref=e538]: Countdown seconds
+                  - spinbutton "Countdown seconds" [ref=e539]
+                - generic [ref=e540]:
+                  - checkbox "Require registration" [ref=e541]
+                  - text: Require registration
+              - generic [ref=e542]:
+                - generic [ref=e543]: Destinations
+                - paragraph [ref=e545]: Create destinations before mapping this event.
+              - generic [ref=e546]:
+                - generic [ref=e547]: Operator notes
+                - textbox "Operator notes" [ref=e548]:
+                  - /placeholder: Guest check-in at T-15, intro stinger first, then split-screen scene.
+              - button "Create event" [disabled] [ref=e549]
+        - generic [ref=e550]:
+          - generic [ref=e551]:
+            - paragraph [ref=e552]: Upcoming
+            - paragraph [ref=e554]: No events in this section yet.
+          - generic [ref=e555]:
+            - paragraph [ref=e556]: Drafts
+            - paragraph [ref=e558]: No events in this section yet.
+          - generic [ref=e559]:
+            - paragraph [ref=e560]: Completed
+            - paragraph [ref=e562]: No events in this section yet.

@@ -1,0 +1,211 @@
+- generic [active] [ref=e1]:
+  - alert [ref=e3]
+  - generic [ref=e5]:
+    - complementary [ref=e6]:
+      - generic [ref=e7]:
+        - paragraph [ref=e8]: OpenStream
+        - heading "Control Room" [level=1] [ref=e9]
+        - paragraph [ref=e10]: Self-hosted studio operations without the SaaS lock-in.
+      - generic [ref=e11]:
+        - paragraph [ref=e12]: Active Workspace
+        - combobox [ref=e13]:
+          - option "Demo Studio" [selected]
+      - navigation [ref=e14]:
+        - link "Dashboard" [ref=e15] [cursor=pointer]:
+          - /url: /app
+          - img [ref=e16]
+          - text: Dashboard
+        - link "Studios" [ref=e21] [cursor=pointer]:
+          - /url: /app/studios
+          - img [ref=e22]
+          - text: Studios
+        - link "Workspaces" [ref=e27] [cursor=pointer]:
+          - /url: /app/workspaces
+          - img [ref=e28]
+          - text: Workspaces
+        - link "Team" [ref=e32] [cursor=pointer]:
+          - /url: /app/team
+          - img [ref=e33]
+          - text: Team
+        - link "Destinations" [ref=e38] [cursor=pointer]:
+          - /url: /app/destinations
+          - img [ref=e39]
+          - text: Destinations
+        - link "Assets" [ref=e45] [cursor=pointer]:
+          - /url: /app/assets
+          - img [ref=e46]
+          - text: Assets
+        - link "Audit" [ref=e49] [cursor=pointer]:
+          - /url: /app/audit
+          - img [ref=e50]
+          - text: Audit
+        - link "API Keys" [ref=e53] [cursor=pointer]:
+          - /url: /app/api
+          - img [ref=e54]
+          - text: API Keys
+        - link "Webhooks" [ref=e57] [cursor=pointer]:
+          - /url: /app/webhooks
+          - img [ref=e58]
+          - text: Webhooks
+        - link "Entitlements" [ref=e62] [cursor=pointer]:
+          - /url: /app/entitlements
+          - img [ref=e63]
+          - text: Entitlements
+        - link "Settings" [ref=e65] [cursor=pointer]:
+          - /url: /app/settings
+          - img [ref=e66]
+          - text: Settings
+        - link "Security" [ref=e69] [cursor=pointer]:
+          - /url: /app/security
+          - img [ref=e70]
+          - text: Security
+        - link "Admin" [ref=e72] [cursor=pointer]:
+          - /url: /app/admin
+          - img [ref=e73]
+          - text: Admin
+      - generic [ref=e75]:
+        - paragraph [ref=e76]: Demo Producer
+        - paragraph [ref=e77]: demo@openstream.local
+        - button "Sign out" [ref=e78] [cursor=pointer]
+    - main [ref=e79]:
+      - generic [ref=e80]:
+        - generic [ref=e81]:
+          - generic [ref=e82]:
+            - generic [ref=e83]:
+              - generic [ref=e84]:
+                - paragraph [ref=e85]: Control Room
+                - generic [ref=e86]: Rehearsal
+              - heading "Weekly Control Room" [level=1] [ref=e87]
+              - paragraph [ref=e88]: Seeded control room for guest invites, greenroom management, and scene switching.
+            - generic [ref=e89]:
+              - button "Start rehearsal" [ref=e90] [cursor=pointer]
+              - button "Go live" [ref=e91] [cursor=pointer]
+              - button "End show" [ref=e92] [cursor=pointer]
+              - button "Reset draft" [ref=e93] [cursor=pointer]
+          - generic [ref=e94]:
+            - generic [ref=e95]:
+              - paragraph [ref=e96]: Greenroom
+              - paragraph [ref=e97]: "1"
+            - generic [ref=e98]:
+              - paragraph [ref=e99]: Backstage
+              - paragraph [ref=e100]: "1"
+            - generic [ref=e101]:
+              - paragraph [ref=e102]: On stage
+              - paragraph [ref=e103]: "0"
+            - generic [ref=e104]:
+              - paragraph [ref=e105]: Participants
+              - paragraph [ref=e106]: "2"
+        - generic [ref=e107]:
+          - generic [ref=e108]:
+            - generic [ref=e109]:
+              - generic [ref=e110]:
+                - paragraph [ref=e111]: Scenes
+                - heading "Program layouts" [level=2] [ref=e112]
+              - paragraph [ref=e113]: "Active scene: Host Focus"
+            - generic [ref=e114]:
+              - generic [ref=e115]:
+                - generic [ref=e116]: Scene name
+                - textbox "Scene name" [ref=e117]
+              - generic [ref=e118]:
+                - generic [ref=e119]: Layout
+                - combobox "Layout" [ref=e120]:
+                  - option "Single speaker"
+                  - option "Interview split" [selected]
+                  - option "Grid"
+                  - option "Screen share"
+                  - option "Picture in picture"
+                  - option "Full-screen media"
+              - button "Add scene" [ref=e122] [cursor=pointer]
+            - generic [ref=e123]:
+              - generic [ref=e125]:
+                - generic [ref=e126]:
+                  - generic [ref=e127]:
+                    - heading "Host Focus" [level=3] [ref=e128]
+                    - generic [ref=e129]: Live
+                  - paragraph [ref=e130]: Single
+                - generic [ref=e131]:
+                  - button "Activate" [disabled] [ref=e132]
+                  - button "Duplicate" [ref=e133] [cursor=pointer]
+              - generic [ref=e135]:
+                - generic [ref=e136]:
+                  - heading "Interview" [level=3] [ref=e138]
+                  - paragraph [ref=e139]: Interview
+                - generic [ref=e140]:
+                  - button "Activate" [ref=e141] [cursor=pointer]
+                  - button "Duplicate" [ref=e142] [cursor=pointer]
+              - generic [ref=e144]:
+                - generic [ref=e145]:
+                  - heading "Grid" [level=3] [ref=e147]
+                  - paragraph [ref=e148]: Grid
+                - generic [ref=e149]:
+                  - button "Activate" [ref=e150] [cursor=pointer]
+                  - button "Duplicate" [ref=e151] [cursor=pointer]
+          - generic [ref=e152]:
+            - paragraph [ref=e153]: Guest access
+            - heading "Secure studio invite links" [level=2] [ref=e154]
+            - generic [ref=e155]:
+              - generic [ref=e156]:
+                - generic [ref=e157]: Guest label
+                - textbox "Guest label" [ref=e158]:
+                  - /placeholder: Episode guest
+              - generic [ref=e159]:
+                - generic [ref=e160]: Guest email
+                - textbox "Guest email" [ref=e161]:
+                  - /placeholder: guest@example.com
+              - generic [ref=e162]:
+                - generic [ref=e163]: Role
+                - combobox "Role" [ref=e164]:
+                  - option "Guest" [selected]
+                  - option "Producer"
+                  - option "Host"
+              - button "Create invite link" [ref=e165] [cursor=pointer]
+            - generic [ref=e168]:
+              - generic [ref=e169]:
+                - paragraph [ref=e170]: Browser smoke guest
+                - paragraph [ref=e171]: Guest · expires 4/3/2026, 3:34:55 PM
+              - generic [ref=e172]: Active
+        - generic [ref=e173]:
+          - generic [ref=e174]:
+            - generic [ref=e175]:
+              - paragraph [ref=e176]: Greenroom
+              - heading "1" [level=2] [ref=e219]
+            - generic [ref=e178]:
+              - generic [ref=e179]:
+                - paragraph [ref=e180]: Avery Guest
+                - generic [ref=e181]: Greenroom
+              - paragraph [ref=e182]: Guest · Ready
+              - generic [ref=e183]:
+                - button "Admit backstage" [ref=e184] [cursor=pointer]
+                - button "Put on stage" [ref=e185] [cursor=pointer]
+                - button "Remove" [ref=e186] [cursor=pointer]
+          - generic [ref=e196]:
+            - generic [ref=e197]:
+              - paragraph [ref=e198]: Backstage
+              - heading "1" [level=2] [ref=e220]
+            - generic [ref=e221]:
+              - generic [ref=e222]:
+                - paragraph [ref=e223]: Browser smoke guest
+                - generic [ref=e224]: Backstage
+              - paragraph [ref=e225]: Guest · Not ready
+              - generic [ref=e226]:
+                - button "Bring live" [ref=e227] [cursor=pointer]
+                - button "Return greenroom" [ref=e228] [cursor=pointer]
+                - button "Remove" [ref=e229] [cursor=pointer]
+          - generic [ref=e201]:
+            - generic [ref=e202]:
+              - paragraph [ref=e203]: On stage
+              - heading "0" [level=2] [ref=e204]
+            - generic [ref=e205]: No participants in this lane yet.
+          - generic [ref=e206]:
+            - generic [ref=e207]:
+              - paragraph [ref=e208]: Removed
+              - heading "0" [level=2] [ref=e209]
+            - generic [ref=e210]: No participants in this lane yet.
+        - generic [ref=e212]:
+          - generic [ref=e213]:
+            - paragraph [ref=e214]: Guest route
+            - heading "Greenroom destination" [level=2] [ref=e215]
+            - paragraph [ref=e216]: Guests land on the secure join page, move into greenroom, then receive live stage/backstage updates through the studio WebSocket channel.
+          - link "Back to studios" [ref=e217] [cursor=pointer]:
+            - /url: /app/studios
+            - button "Back to studios" [ref=e218]

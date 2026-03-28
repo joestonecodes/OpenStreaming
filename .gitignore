@@ -1,0 +1,14 @@
+.DS_Store
+.next
+.turbo
+coverage
+dist
+node_modules
+pnpm-lock.yaml
+tmp
+*.log
+.env
+.env.local
+apps/api/prisma/dev.db
+apps/api/prisma/dev.db-journal
+storage

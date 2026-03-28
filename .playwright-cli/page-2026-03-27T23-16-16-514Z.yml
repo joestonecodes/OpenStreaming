@@ -1,0 +1,176 @@
+- generic [active] [ref=e1]:
+  - alert [ref=e2]
+  - generic [ref=e4]:
+    - complementary [ref=e5]:
+      - generic [ref=e6]:
+        - paragraph [ref=e7]: OpenStream
+        - heading "Control Room" [level=1] [ref=e8]
+        - paragraph [ref=e9]: Self-hosted studio operations without the SaaS lock-in.
+      - generic [ref=e10]:
+        - paragraph [ref=e11]: Active Workspace
+        - combobox [ref=e12]:
+          - option "Demo Studio" [selected]
+      - navigation [ref=e13]:
+        - link "Dashboard" [ref=e14] [cursor=pointer]:
+          - /url: /app
+          - img [ref=e15]
+          - text: Dashboard
+        - link "Studios" [ref=e20] [cursor=pointer]:
+          - /url: /app/studios
+          - img [ref=e21]
+          - text: Studios
+        - link "Events" [ref=e26] [cursor=pointer]:
+          - /url: /app/events
+          - img [ref=e27]
+          - text: Events
+        - link "Workspaces" [ref=e29] [cursor=pointer]:
+          - /url: /app/workspaces
+          - img [ref=e30]
+          - text: Workspaces
+        - link "Team" [ref=e34] [cursor=pointer]:
+          - /url: /app/team
+          - img [ref=e35]
+          - text: Team
+        - link "Destinations" [ref=e40] [cursor=pointer]:
+          - /url: /app/destinations
+          - img [ref=e41]
+          - text: Destinations
+        - link "Assets" [ref=e47] [cursor=pointer]:
+          - /url: /app/assets
+          - img [ref=e48]
+          - text: Assets
+        - link "Audit" [ref=e51] [cursor=pointer]:
+          - /url: /app/audit
+          - img [ref=e52]
+          - text: Audit
+        - link "API Keys" [ref=e55] [cursor=pointer]:
+          - /url: /app/api
+          - img [ref=e56]
+          - text: API Keys
+        - link "Webhooks" [ref=e59] [cursor=pointer]:
+          - /url: /app/webhooks
+          - img [ref=e60]
+          - text: Webhooks
+        - link "Entitlements" [ref=e64] [cursor=pointer]:
+          - /url: /app/entitlements
+          - img [ref=e65]
+          - text: Entitlements
+        - link "Settings" [ref=e67] [cursor=pointer]:
+          - /url: /app/settings
+          - img [ref=e68]
+          - text: Settings
+        - link "Security" [ref=e71] [cursor=pointer]:
+          - /url: /app/security
+          - img [ref=e72]
+          - text: Security
+        - link "Admin" [ref=e74] [cursor=pointer]:
+          - /url: /app/admin
+          - img [ref=e75]
+          - text: Admin
+      - generic [ref=e77]:
+        - paragraph [ref=e78]: Demo Producer
+        - paragraph [ref=e79]: demo@openstream.local
+        - button "Sign out" [ref=e80] [cursor=pointer]
+    - main [ref=e81]:
+      - generic [ref=e290]:
+        - generic [ref=e292]:
+          - generic [ref=e293]:
+            - generic [ref=e294]:
+              - generic [ref=e295]: Scheduled
+              - generic [ref=e296]: Live Studio
+            - heading "Friday Creator Q&A" [level=1] [ref=e297]
+            - paragraph [ref=e298]: Seeded upcoming event with a mapped RTMPS destination and linked studio.
+            - generic [ref=e299]:
+              - generic [ref=e300]: 3/29/2026, 7:07:51 PM
+              - generic [ref=e301]: 1 destinations
+              - generic [ref=e302]: unlisted
+              - generic [ref=e303]: Weekly Control Room
+          - generic [ref=e304]:
+            - link "Open studio" [ref=e305] [cursor=pointer]:
+              - /url: /app/studios/cmn97mwtv0002oi44dvcztcca
+              - button "Open studio" [ref=e306]
+            - button "Duplicate" [ref=e307] [cursor=pointer]
+            - button "Delete" [ref=e308] [cursor=pointer]
+        - generic [ref=e309]:
+          - generic [ref=e310]:
+            - paragraph [ref=e311]: Edit event
+            - generic [ref=e312]:
+              - generic [ref=e313]:
+                - generic [ref=e314]: Event title
+                - textbox "Event title" [ref=e315]: Friday Creator Q&A
+              - generic [ref=e316]:
+                - generic [ref=e317]: Description
+                - textbox "Description" [ref=e318]: Seeded upcoming event with a mapped RTMPS destination and linked studio.
+              - generic [ref=e319]:
+                - generic [ref=e320]:
+                  - generic [ref=e321]: Mode
+                  - combobox "Mode" [ref=e322]:
+                    - option "Live studio" [selected]
+                    - option "Pre-recorded"
+                - generic [ref=e323]:
+                  - generic [ref=e324]: Privacy
+                  - combobox "Privacy" [ref=e325]:
+                    - option "Public"
+                    - option "Unlisted" [selected]
+                    - option "Private"
+              - generic [ref=e326]:
+                - generic [ref=e327]:
+                  - generic [ref=e328]: Scheduled time
+                  - textbox "Scheduled time" [ref=e329]: 2026-03-29T19:07
+                - generic [ref=e330]:
+                  - generic [ref=e331]: Expected duration (min)
+                  - spinbutton "Expected duration (min)" [ref=e332]: "60"
+              - generic [ref=e333]:
+                - generic [ref=e334]: Tags
+                - textbox "Tags" [ref=e335]: community, q-and-a
+              - generic [ref=e336]:
+                - generic [ref=e337]: Studio
+                - combobox "Studio" [ref=e338]:
+                  - option "Choose a studio"
+                  - option "Weekly Control Room" [selected]
+              - generic [ref=e339]:
+                - generic [ref=e340]:
+                  - generic [ref=e341]: Thumbnail
+                  - combobox "Thumbnail" [ref=e342]:
+                    - option "No thumbnail" [selected]
+                - generic [ref=e343]:
+                  - generic [ref=e344]: Countdown media
+                  - combobox "Countdown media" [ref=e345]:
+                    - option "No countdown media" [selected]
+                    - option "Demo Brand Note"
+              - generic [ref=e346]:
+                - generic [ref=e347]:
+                  - generic [ref=e348]: Countdown seconds
+                  - spinbutton "Countdown seconds" [ref=e349]: "90"
+                - generic [ref=e350]:
+                  - checkbox "Require registration" [ref=e351]
+                  - text: Require registration
+              - generic [ref=e352]:
+                - generic [ref=e353]: Destinations
+                - generic [ref=e355]:
+                  - checkbox "Destinations Sample RTMPS CUSTOM RTMP" [checked] [ref=e356]
+                  - generic [ref=e357]: Sample RTMPS
+                  - generic [ref=e358]: CUSTOM RTMP
+              - generic [ref=e359]:
+                - generic [ref=e360]: Operator notes
+                - textbox "Operator notes" [ref=e361]: Seeded event for the OpenStream scheduler demo.
+              - button "Save event" [ref=e362] [cursor=pointer]
+          - generic [ref=e363]:
+            - generic [ref=e364]:
+              - paragraph [ref=e365]: State controls
+              - generic [ref=e366]:
+                - button "Draft" [ref=e367] [cursor=pointer]
+                - button "Scheduled" [ref=e368] [cursor=pointer]
+                - button "Live" [ref=e369] [cursor=pointer]
+                - button "Completed" [ref=e370] [cursor=pointer]
+                - button "Cancelled" [ref=e371] [cursor=pointer]
+            - generic [ref=e372]:
+              - paragraph [ref=e373]: Assets and routing
+              - generic [ref=e374]:
+                - paragraph [ref=e375]: "Thumbnail: None"
+                - paragraph [ref=e376]: "Pre-recorded source: None"
+                - paragraph [ref=e377]: "Countdown media: None"
+                - paragraph [ref=e378]: "Destinations: Sample RTMPS"
+            - generic [ref=e379]:
+              - paragraph [ref=e380]: Series
+              - paragraph [ref=e382]: This event is not part of a recurring series.
