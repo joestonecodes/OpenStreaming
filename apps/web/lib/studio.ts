@@ -70,6 +70,52 @@ export type StudioSnapshot = {
       revokedAt: string | null;
     } | null;
   }>;
+  currentRun: {
+    id: string;
+    status: "REHEARSAL" | "LIVE" | "ENDED";
+    startedAt: string;
+    endedAt: string | null;
+    event: {
+      id: string;
+      title: string;
+      status: "DRAFT" | "SCHEDULED" | "LIVE" | "COMPLETED" | "CANCELLED";
+      scheduledFor: string | null;
+    } | null;
+    outputs: Array<{
+      id: string;
+      destinationId: string;
+      eventDestinationId: string | null;
+      position: number;
+      name: string;
+      provider: "CUSTOM_RTMP";
+      state: "READY" | "STANDBY" | "LIVE" | "ENDED" | "FAILED";
+      healthNote: string | null;
+      lastError: string | null;
+      retryCount: number;
+    }>;
+    timeline: Array<{
+      id: string;
+      eventType: string;
+      message: string;
+      occurredAt: string;
+      actor: {
+        id: string;
+        name: string;
+        email: string;
+      } | null;
+      scene: {
+        id: string;
+        name: string;
+      } | null;
+      participant: {
+        id: string;
+        displayName: string;
+        role: "HOST" | "PRODUCER" | "GUEST";
+        state: "GREENROOM" | "BACKSTAGE" | "ON_STAGE" | "REMOVED" | "LEFT";
+      } | null;
+      metadata: Record<string, unknown>;
+    }>;
+  } | null;
   stats: {
     greenroomCount: number;
     backstageCount: number;

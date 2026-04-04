@@ -79,11 +79,14 @@ export default function StudiosPage() {
                   <p className="mt-3 text-sm text-[var(--muted)]">{studio.description ?? "No description yet."}</p>
                 </div>
                 <div className="flex gap-2">
-                  <Link href={`/app/studios/${studio.id}/stage`}>
-                    <Button>Open stage</Button>
+                  <Link href={`/app/studios/${studio.id}/producer`}>
+                    <Button>Open producer</Button>
                   </Link>
                   <Link href={`/app/studios/${studio.id}`}>
                     <Button tone="secondary">Control room</Button>
+                  </Link>
+                  <Link href={`/app/studios/${studio.id}/stage`}>
+                    <Button tone="ghost">Stage editor</Button>
                   </Link>
                 </div>
               </div>

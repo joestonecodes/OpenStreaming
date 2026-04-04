@@ -14,6 +14,7 @@ import { AppError } from "../lib/http.js";
 import { asJson } from "../lib/json.js";
 import { requireWorkspacePermission } from "../lib/rbac.js";
 import { buildStudioParticipantIdentity, buildStudioRoomName, issueStudioMediaToken, upsertStudioMemberParticipant } from "../lib/studio-media.js";
+import { appendStudioRunEvent, ensureStudioRunForStatus, getCurrentStudioRun, serializeStudioRun } from "../lib/studio-runs.js";
 import {
   assertParticipantStateTransition,
   assertStudioJoinCapacity,
@@ -171,7 +172,7 @@ export async function registerStudioRoutes(app: FastifyInstance, context: AppCon
 
     return {
       ok: true,
-      snapshot: serializeStudioSnapshot(studio)
+      snapshot: serializeStudioSnapshot((await requireStudioForWorkspace(context, workspaceId, studio.id)))
     };
   });
 
@@ -182,6 +183,17 @@ export async function registerStudioRoutes(app: FastifyInstance, context: AppCon
 
     const studio = await requireStudioForWorkspace(context, workspaceId, studioId);
     return serializeStudioSnapshot(studio);
+  });
+
+  app.get("/workspaces/:workspaceId/studios/:studioId/run", async (request) => {
+    const { user } = await requireSessionUser(context, request);
+    const { workspaceId, studioId } = studioParamsSchema.parse(request.params);
+    await requireWorkspacePermission(context, user.id, workspaceId, "studio.manage");
+    await requireStudioForWorkspace(context, workspaceId, studioId);
+
+    return {
+      currentRun: serializeStudioRun(await getCurrentStudioRun(context.prisma, studioId))
+    };
   });
 
   app.post("/workspaces/:workspaceId/studios/:studioId/media-session", async (request) => {
@@ -245,11 +257,20 @@ export async function registerStudioRoutes(app: FastifyInstance, context: AppCon
       throw new AppError("Move at least one participant on stage before going live.", 409);
     }
 
-    await context.prisma.studio.update({
-      where: { id: studioId },
-      data: {
-        status: input.status
-      }
+    await context.prisma.$transaction(async (tx) => {
+      await tx.studio.update({
+        where: { id: studioId },
+        data: {
+          status: input.status
+        }
+      });
+
+      await ensureStudioRunForStatus(tx, {
+        workspaceId,
+        studioId,
+        status: input.status,
+        actorId: user.id
+      });
     });
 
     await writeAuditLog(context, {
@@ -329,13 +350,26 @@ export async function registerStudioRoutes(app: FastifyInstance, context: AppCon
     const { workspaceId, studioId, sceneId } = sceneParamsSchema.parse(request.params);
     await requireWorkspacePermission(context, user.id, workspaceId, "studio.manage");
 
-    await requireStudioScene(context, workspaceId, studioId, sceneId);
+    const scene = await requireStudioScene(context, workspaceId, studioId, sceneId);
 
-    await context.prisma.studio.update({
-      where: { id: studioId },
-      data: {
-        activeSceneId: sceneId
-      }
+    await context.prisma.$transaction(async (tx) => {
+      await tx.studio.update({
+        where: { id: studioId },
+        data: {
+          activeSceneId: sceneId
+        }
+      });
+
+      await appendStudioRunEvent(tx, {
+        studioId,
+        actorId: user.id,
+        sceneId,
+        eventType: "scene.activated",
+        message: `Took ${scene.name} live.`,
+        metadata: {
+          layout: scene.layout
+        }
+      });
     });
 
     await writeAuditLog(context, {
@@ -516,15 +550,30 @@ export async function registerStudioRoutes(app: FastifyInstance, context: AppCon
     const studio = await requireStudioForWorkspace(context, workspaceId, studioId);
     assertParticipantStateTransition(studio.participants, participantId, input.state);
 
-    await context.prisma.studioParticipant.update({
-      where: { id: participantId },
-      data: {
-        state: input.state,
-        notes: input.notes ?? null,
-        leftAt: input.state === StudioParticipantState.LEFT ? new Date() : null,
-        isReady: input.state === StudioParticipantState.LEFT || input.state === StudioParticipantState.REMOVED ? false : undefined,
-        lastSeenAt: new Date()
-      }
+    const participant = studio.participants.find((entry) => entry.id === participantId);
+
+    await context.prisma.$transaction(async (tx) => {
+      await tx.studioParticipant.update({
+        where: { id: participantId },
+        data: {
+          state: input.state,
+          notes: input.notes ?? null,
+          leftAt: input.state === StudioParticipantState.LEFT ? new Date() : null,
+          isReady: input.state === StudioParticipantState.LEFT || input.state === StudioParticipantState.REMOVED ? false : undefined,
+          lastSeenAt: new Date()
+        }
+      });
+
+      await appendStudioRunEvent(tx, {
+        studioId,
+        actorId: user.id,
+        participantId,
+        eventType: "participant.state_changed",
+        message: participant ? `${participant.displayName} moved to ${humanizeStudioValue(input.state)}.` : `Participant moved to ${humanizeStudioValue(input.state)}.`,
+        metadata: {
+          state: input.state
+        }
+      });
     });
 
     await writeAuditLog(context, {
@@ -676,6 +725,16 @@ export async function registerStudioRoutes(app: FastifyInstance, context: AppCon
       participantId: participant.id,
       displayName: participant.displayName
     });
+    await appendStudioRunEvent(context.prisma, {
+      studioId: invite.studioId,
+      participantId: participant.id,
+      eventType: "guest.joined",
+      message: `${participant.displayName} joined the greenroom.`,
+      metadata: {
+        role: participant.role
+      }
+    });
+
     await context.studioRealtime.broadcastStudio(invite.studioId);
 
     return {
@@ -761,12 +820,24 @@ export async function registerStudioRoutes(app: FastifyInstance, context: AppCon
     const input = guestReadySchema.parse(request.body);
     const participant = await authenticateGuestParticipant(context, participantId, accessToken);
 
-    await context.prisma.studioParticipant.update({
-      where: { id: participant.id },
-      data: {
-        isReady: input.isReady,
-        lastSeenAt: new Date()
-      }
+    await context.prisma.$transaction(async (tx) => {
+      await tx.studioParticipant.update({
+        where: { id: participant.id },
+        data: {
+          isReady: input.isReady,
+          lastSeenAt: new Date()
+        }
+      });
+
+      await appendStudioRunEvent(tx, {
+        studioId: participant.studioId,
+        participantId: participant.id,
+        eventType: "guest.ready_changed",
+        message: input.isReady ? `${participant.displayName} marked ready.` : `${participant.displayName} needs more setup.`,
+        metadata: {
+          isReady: input.isReady
+        }
+      });
     });
 
     await context.studioRealtime.broadcastStudio(participant.studioId);
@@ -787,14 +858,23 @@ export async function registerStudioRoutes(app: FastifyInstance, context: AppCon
     const accessToken = readGuestToken(request);
     const participant = await authenticateGuestParticipant(context, participantId, accessToken);
 
-    await context.prisma.studioParticipant.update({
-      where: { id: participant.id },
-      data: {
-        state: StudioParticipantState.LEFT,
-        leftAt: new Date(),
-        isReady: false,
-        lastSeenAt: new Date()
-      }
+    await context.prisma.$transaction(async (tx) => {
+      await tx.studioParticipant.update({
+        where: { id: participant.id },
+        data: {
+          state: StudioParticipantState.LEFT,
+          leftAt: new Date(),
+          isReady: false,
+          lastSeenAt: new Date()
+        }
+      });
+
+      await appendStudioRunEvent(tx, {
+        studioId: participant.studioId,
+        participantId: participant.id,
+        eventType: "guest.left",
+        message: `${participant.displayName} left the studio.`
+      });
     });
 
     const studio = await context.prisma.studio.findUnique({
@@ -843,6 +923,10 @@ async function requireStudioScene(context: AppContext, workspaceId: string, stud
   }
 
   return scene;
+}
+
+function humanizeStudioValue(value: string) {
+  return value.toLowerCase().replaceAll("_", " ");
 }
 
 function readGuestToken(request: { headers: Record<string, unknown> }) {

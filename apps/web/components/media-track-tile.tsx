@@ -7,26 +7,53 @@ type Props = {
   audioTrack: Track | null;
   emptyLabel?: string;
   isLocal?: boolean;
+  previewStream?: MediaStream | null;
   subtitle?: string;
   title: string;
   videoTrack: Track | null;
 };
 
-export function MediaTrackTile({ audioTrack, emptyLabel, isLocal = false, subtitle, title, videoTrack }: Props) {
+export function MediaTrackTile({
+  audioTrack,
+  emptyLabel,
+  isLocal = false,
+  previewStream = null,
+  subtitle,
+  title,
+  videoTrack
+}: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const element = videoRef.current;
-    if (!element || !videoTrack) {
+    if (!element) {
       return;
     }
 
-    videoTrack.attach(element);
+    if (videoTrack) {
+      videoTrack.attach(element);
+      void element.play().catch(() => undefined);
+
+      return () => {
+        videoTrack.detach(element);
+      };
+    }
+
+    if (!previewStream) {
+      element.srcObject = null;
+      return;
+    }
+
+    element.srcObject = previewStream;
+    void element.play().catch(() => undefined);
+
     return () => {
-      videoTrack.detach(element);
+      if (element.srcObject === previewStream) {
+        element.srcObject = null;
+      }
     };
-  }, [videoTrack]);
+  }, [previewStream, videoTrack]);
 
   useEffect(() => {
     const element = audioRef.current;
@@ -45,7 +72,7 @@ export function MediaTrackTile({ audioTrack, emptyLabel, isLocal = false, subtit
   return (
     <div className="overflow-hidden border border-[var(--border)] bg-white shadow-panel">
       <div className="relative aspect-video bg-frame">
-        {videoTrack ? (
+        {videoTrack || previewStream ? (
           <video ref={videoRef} autoPlay className="h-full w-full object-cover" muted={isLocal} playsInline />
         ) : (
           <div className="flex h-full items-center justify-center px-6 text-center text-sm font-medium text-white/80">

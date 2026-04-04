@@ -243,74 +243,153 @@ export default function StudioControlRoomPage() {
 
   return (
     <div className="space-y-6">
-      <Card>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-xs uppercase tracking-[0.35em] text-frame/55">Studio</p>
-              <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${studioStatusTone(snapshot.studio.status)}`}>
-                {formatStudioEnum(snapshot.studio.status)}
-              </span>
-            </div>
-            <h1 className="mt-3 text-4xl font-semibold text-ink">{snapshot.studio.name}</h1>
-            <p className="mt-3 max-w-3xl text-[var(--muted)]">
-              {snapshot.studio.description ?? "Run preflight, enter the studio, then open the production tools only when you need them."}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href={`/app/studios/${studioId}/stage`}>
-              <Button>Open stage</Button>
-            </Link>
-            <Link href={`/app/studios/${studioId}/preflight`}>
-              <Button tone="ghost">Run preflight</Button>
-            </Link>
-            <Button disabled={busy === "status:REHEARSAL"} tone="ghost" onClick={() => void setStudioStatus("REHEARSAL")}>
-              Start rehearsal
-            </Button>
-            <Button disabled={busy === "status:LIVE"} onClick={() => void setStudioStatus("LIVE")}>
-              Go live
-            </Button>
-            <Button disabled={busy === "status:ENDED"} tone="secondary" onClick={() => void setStudioStatus("ENDED")}>
-              End show
-            </Button>
-          </div>
-        </div>
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {[
-            { label: "Ready", value: readyParticipants },
-            { label: "On stage", value: snapshot.stats.onStageCount },
-            { label: "Participants", value: snapshot.stats.participantCount }
-          ].map((item) => (
-            <div key={item.label} className="rounded-3xl border border-[var(--border)] bg-white p-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-frame/55">{item.label}</p>
-              <p className="mt-2 text-3xl font-semibold text-ink">{item.value}</p>
-            </div>
-          ))}
-        </div>
-      </Card>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-6">
+          <Card>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="max-w-3xl">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-xs uppercase tracking-[0.35em] text-frame/55">Studio</p>
+                  <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${studioStatusTone(snapshot.studio.status)}`}>
+                    {formatStudioEnum(snapshot.studio.status)}
+                  </span>
+                </div>
+                <h1 className="mt-3 text-4xl font-semibold text-ink">{snapshot.studio.name}</h1>
+                <p className="mt-3 max-w-3xl text-[var(--muted)]">
+                  {snapshot.studio.description ?? "Enter the room here, verify devices, and hand off live switching to the producer console when you are ready."}
+                </p>
+              </div>
 
-      {error ? (
-        <Card>
-          <p className="text-sm text-red-600">{error}</p>
-        </Card>
-      ) : null}
+              <div className="flex flex-wrap gap-2">
+                <Link href={`/app/studios/${studioId}/producer`}>
+                  <Button>Open producer</Button>
+                </Link>
+                <Link href={`/app/studios/${studioId}/stage`}>
+                  <Button tone="secondary">Stage editor</Button>
+                </Link>
+                <Link href={`/app/studios/${studioId}/preflight`}>
+                  <Button tone="ghost">Run preflight</Button>
+                </Link>
+                <Button disabled={busy === "status:REHEARSAL"} tone="ghost" onClick={() => void setStudioStatus("REHEARSAL")}>
+                  Start rehearsal
+                </Button>
+                <Button disabled={busy === "status:LIVE"} onClick={() => void setStudioStatus("LIVE")}>
+                  Go live
+                </Button>
+                <Button disabled={busy === "status:ENDED"} tone="secondary" onClick={() => void setStudioStatus("ENDED")}>
+                  End show
+                </Button>
+              </div>
+            </div>
+          </Card>
 
-      <StudioMediaRoom
-        autoJoin={autoJoin}
-        connectLabel="Enter studio"
-        description="This is the shortest path into the studio. Once connected, your camera, microphone, and screen share publish here."
-        fetchMediaSession={createMediaSession}
-        initialPreferences={mediaPreferences}
-        onPreferencesChange={saveMediaPreferences}
-        onSnapshot={(nextSnapshot) => setSnapshot(nextSnapshot)}
-        preflightHref={`/app/studios/${studioId}/preflight`}
-        snapshot={snapshot}
-        title="Enter studio"
-      />
+          {error ? (
+            <Card>
+              <p className="text-sm text-red-600">{error}</p>
+            </Card>
+          ) : null}
+
+          <StudioMediaRoom
+            autoJoin={autoJoin}
+            connectLabel="Enter studio"
+            description="Your camera preview should appear here first, then you can join the room with mic, camera, and screen share."
+            fetchMediaSession={createMediaSession}
+            initialPreferences={mediaPreferences}
+            onPreferencesChange={saveMediaPreferences}
+            onSnapshot={(nextSnapshot) => setSnapshot(nextSnapshot)}
+            preflightHref={`/app/studios/${studioId}/preflight`}
+            snapshot={snapshot}
+            title="Studio entry"
+          />
+        </div>
+
+        <div className="space-y-6">
+          <Card>
+            <p className="text-xs uppercase tracking-[0.35em] text-frame/55">At a glance</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
+              <div className="rounded-3xl border border-[var(--border)] bg-white p-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-frame/55">Ready</p>
+                <p className="mt-2 text-3xl font-semibold text-ink">{readyParticipants}</p>
+              </div>
+              <div className="rounded-3xl border border-[var(--border)] bg-white p-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-frame/55">On stage</p>
+                <p className="mt-2 text-3xl font-semibold text-ink">{snapshot.stats.onStageCount}</p>
+              </div>
+              <div className="rounded-3xl border border-[var(--border)] bg-white p-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-frame/55">Greenroom</p>
+                <p className="mt-2 text-3xl font-semibold text-ink">{greenroom.length}</p>
+              </div>
+              <div className="rounded-3xl border border-[var(--border)] bg-white p-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-frame/55">Invites</p>
+                <p className="mt-2 text-3xl font-semibold text-ink">{snapshot.invites.filter((invite) => invite.isActive).length}</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs uppercase tracking-[0.35em] text-frame/55">Scenes</p>
+                <h2 className="mt-2 text-2xl font-semibold text-ink">Current layouts</h2>
+              </div>
+              <p className="text-sm text-[var(--muted)]">Live: {snapshot.scenes.find((scene) => scene.isActive)?.name ?? "None"}</p>
+            </div>
+
+            <div className="mt-4 space-y-3">
+              {snapshot.scenes.slice(0, 4).map((scene) => (
+                <div key={scene.id} className="rounded-3xl border border-[var(--border)] bg-white p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-base font-semibold text-ink">{scene.name}</p>
+                      <p className="mt-1 text-sm text-[var(--muted)]">{formatStudioEnum(scene.layout)}</p>
+                    </div>
+                    <div className="flex gap-2">
+                      {scene.isActive ? (
+                        <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700">
+                          Live
+                        </span>
+                      ) : (
+                        <Button disabled={busy === `activate:${scene.id}`} tone="ghost" onClick={() => void activateScene(scene.id)}>
+                          Activate
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card>
+            <p className="text-xs uppercase tracking-[0.35em] text-frame/55">Queue</p>
+            <div className="mt-4 space-y-3">
+              {greenroom.slice(0, 3).map((participant) => (
+                <div key={participant.id} className="rounded-3xl border border-[var(--border)] bg-white p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-base font-semibold text-ink">{participant.displayName}</p>
+                      <p className="mt-1 text-sm text-[var(--muted)]">{formatStudioEnum(participant.role)} / waiting</p>
+                    </div>
+                    <Button disabled={busy === `participant:${participant.id}:BACKSTAGE`} tone="ghost" onClick={() => void moveParticipant(participant.id, "BACKSTAGE")}>
+                      Admit backstage
+                    </Button>
+                  </div>
+                </div>
+              ))}
+
+              {!greenroom.length ? (
+                <div className="rounded-3xl border border-dashed border-[var(--border)] bg-white/70 p-4 text-sm text-[var(--muted)]">
+                  No one is waiting in the greenroom.
+                </div>
+              ) : null}
+            </div>
+          </Card>
+        </div>
+      </div>
 
       <details className="rounded-[28px] border border-[var(--border)] bg-[var(--panel)] p-6 shadow-panel">
-        <summary className="cursor-pointer list-none text-lg font-semibold text-ink">Production tools</summary>
-        <p className="mt-2 text-sm text-[var(--muted)]">Scenes, invite links, and live-state controls live here once you are in the studio.</p>
+        <summary className="cursor-pointer list-none text-lg font-semibold text-ink">Advanced studio tools</summary>
+        <p className="mt-2 text-sm text-[var(--muted)]">Scene creation, invite management, and full people-lane controls live here so the entry screen stays calm.</p>
 
         <div className="mt-6 grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
           <Card>
@@ -408,11 +487,6 @@ export default function StudioControlRoomPage() {
             </div>
           </Card>
         </div>
-      </details>
-
-      <details className="rounded-[28px] border border-[var(--border)] bg-[var(--panel)] p-6 shadow-panel">
-        <summary className="cursor-pointer list-none text-lg font-semibold text-ink">People lanes</summary>
-        <p className="mt-2 text-sm text-[var(--muted)]">Admit guests, move people backstage, and manage who is on stage.</p>
 
         <div className="mt-6 grid gap-6 xl:grid-cols-4">
           <ParticipantColumn

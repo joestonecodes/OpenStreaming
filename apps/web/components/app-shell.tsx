@@ -28,7 +28,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { session, activeWorkspaceId, setActiveWorkspaceId, refresh } = useSession();
-  const isStudioStage = /^\/app\/studios\/[^/]+\/stage/.test(pathname);
+  const isStudioStage = /^\/app\/studios\/[^/]+\/(stage|producer)/.test(pathname);
 
   const logout = async () => {
     if (!session?.csrfToken) {

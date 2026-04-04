@@ -86,7 +86,7 @@ export default function StudioPreflightPage() {
       continueLabel="Enter studio"
       description="Check your devices once, then go straight into the studio with your camera and microphone ready."
       initialPreferences={parseMediaPreferences(session?.user?.preferences)}
-      onContinue={() => router.push(`/app/studios/${studioId}/stage?autojoin=1`)}
+      onContinue={() => router.push(`/app/studios/${studioId}/producer?autojoin=1`)}
       onPreferencesChange={saveMediaPreferences}
       title={`${snapshot.studio.name} preflight`}
     />

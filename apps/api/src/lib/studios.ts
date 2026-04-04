@@ -4,6 +4,7 @@ import { Prisma, StudioLayout, StudioParticipantState } from "@prisma/client";
 import type { AppContext } from "../types/context.js";
 import { randomToken, sha256 } from "./crypto.js";
 import { AppError } from "./http.js";
+import { serializeStudioRun, studioRunSnapshotInclude } from "./studio-runs.js";
 
 export const studioSnapshotArgs = {
   include: {
@@ -27,6 +28,16 @@ export const studioSnapshotArgs = {
         user: true,
         invite: true
       }
+    },
+    runs: {
+      where: {
+        endedAt: null
+      },
+      orderBy: {
+        startedAt: "desc" as const
+      },
+      take: 1,
+      include: studioRunSnapshotInclude
     }
   }
 } satisfies Prisma.StudioDefaultArgs;
@@ -202,6 +213,7 @@ export function serializeStudioSnapshot(studio: StudioSnapshotRecord) {
       isActive: !invite.revokedAt && invite.expiresAt > now
     })),
     participants,
+    currentRun: serializeStudioRun(studio.runs[0] ?? null),
     stats: {
       greenroomCount: participants.filter((participant) => participant.state === "GREENROOM").length,
       backstageCount: participants.filter((participant) => participant.state === "BACKSTAGE").length,

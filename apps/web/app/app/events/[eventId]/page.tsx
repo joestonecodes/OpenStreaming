@@ -241,8 +241,8 @@ export default function EventDetailPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             {event.studioId ? (
-              <Link href={`/app/studios/${event.studioId}`}>
-                <Button tone="secondary">Open studio</Button>
+              <Link href={`/app/studios/${event.studioId}/producer`}>
+                <Button tone="secondary">Open producer</Button>
               </Link>
             ) : null}
             <Button tone="ghost" disabled={busy === "duplicate"} onClick={duplicateEvent}>

@@ -52,6 +52,22 @@ function buildVideoOptions(deviceId?: string) {
   return deviceId ? { deviceId } : undefined;
 }
 
+function buildPreviewConstraints(deviceId?: string): MediaTrackConstraints {
+  return {
+    ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+    width: { ideal: 1280 },
+    height: { ideal: 720 }
+  };
+}
+
+function shouldRetryPreviewWithoutDevice(error: unknown) {
+  return error instanceof DOMException && (error.name === "NotFoundError" || error.name === "OverconstrainedError");
+}
+
+function extractPreviewDeviceId(stream: MediaStream) {
+  return stream.getVideoTracks()[0]?.getSettings().deviceId;
+}
+
 function extractParticipantId(identity: string) {
   const parts = identity.split(":");
   return parts.length >= 3 ? parts[2] : null;
@@ -91,6 +107,7 @@ export function StudioMediaRoom({
   const roomRef = useRef<Room | null>(null);
   const preferencesRef = useRef<MediaPreferences>(initialPreferences ?? {});
   const attemptedAutoJoinRef = useRef(false);
+  const attemptedPreviewRef = useRef(false);
   const [room, setRoom] = useState<Room | null>(null);
   const [devices, setDevices] = useState<DeviceState>({
     audioInputs: [],
@@ -102,6 +119,7 @@ export function StudioMediaRoom({
   const [canPlaybackAudio, setCanPlaybackAudio] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [previewStream, setPreviewStream] = useState<MediaStream | null>(null);
   const [roomVersion, setRoomVersion] = useState(0);
 
   useEffect(() => {
@@ -119,6 +137,7 @@ export function StudioMediaRoom({
         currentRoom.disconnect();
         currentRoom.removeAllListeners();
       }
+      stopPreview();
     };
   }, []);
 
@@ -131,6 +150,15 @@ export function StudioMediaRoom({
     void connectRoom();
   }, [autoJoin, busy]);
 
+  useEffect(() => {
+    if (variant !== "full" || autoJoin || attemptedPreviewRef.current || roomRef.current || previewStream || busy) {
+      return;
+    }
+
+    attemptedPreviewRef.current = true;
+    void ensureLocalPreview(preferencesRef.current.videoInputId, true);
+  }, [autoJoin, busy, previewStream, variant]);
+
   async function persistPreferences(nextPreferences: MediaPreferences) {
     preferencesRef.current = nextPreferences;
     setPreferences(nextPreferences);
@@ -138,6 +166,13 @@ export function StudioMediaRoom({
     if (onPreferencesChange) {
       await onPreferencesChange(nextPreferences);
     }
+  }
+
+  function stopPreview() {
+    setPreviewStream((currentStream) => {
+      currentStream?.getTracks().forEach((track) => track.stop());
+      return null;
+    });
   }
 
   async function loadDevices(requestPermissions: boolean) {
@@ -159,6 +194,54 @@ export function StudioMediaRoom({
     }
   }
 
+  async function ensureLocalPreview(deviceId?: string, requestPermissions = true) {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      return null;
+    }
+
+    setBusy((currentBusy) => currentBusy ?? "preview");
+
+    try {
+      let nextPreviewStream: MediaStream;
+
+      try {
+        nextPreviewStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: buildPreviewConstraints(deviceId)
+        });
+      } catch (previewError) {
+        if (!deviceId || !shouldRetryPreviewWithoutDevice(previewError)) {
+          throw previewError;
+        }
+
+        nextPreviewStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: buildPreviewConstraints()
+        });
+
+        const resolvedDeviceId = extractPreviewDeviceId(nextPreviewStream);
+        const nextPreferences = {
+          ...preferencesRef.current,
+          videoInputId: resolvedDeviceId || undefined
+        };
+        await persistPreferences(nextPreferences);
+      }
+
+      setPreviewStream((currentStream) => {
+        currentStream?.getTracks().forEach((track) => track.stop());
+        return nextPreviewStream;
+      });
+
+      await loadDevices(requestPermissions);
+      return nextPreviewStream;
+    } catch (previewError) {
+      setError(previewError instanceof Error ? previewError.message : "Unable to load a local camera preview.");
+      return null;
+    } finally {
+      setBusy((currentBusy) => (currentBusy === "preview" ? null : currentBusy));
+    }
+  }
+
   function bumpRoomVersion() {
     setRoomVersion((currentVersion) => currentVersion + 1);
   }
@@ -171,11 +254,14 @@ export function StudioMediaRoom({
     setBusy("connect");
     setError(null);
 
+    const preview = await ensureLocalPreview(preferencesRef.current.videoInputId, true);
+    const videoInputId = preview ? extractPreviewDeviceId(preview) ?? preferencesRef.current.videoInputId : preferencesRef.current.videoInputId;
+
     const nextRoom = new Room({
       adaptiveStream: true,
       dynacast: true,
       audioCaptureDefaults: buildAudioOptions(preferencesRef.current.audioInputId),
-      videoCaptureDefaults: buildVideoOptions(preferencesRef.current.videoInputId)
+      videoCaptureDefaults: buildVideoOptions(videoInputId)
     });
 
     const handleConnectionState = (state: ConnectionState) => {
@@ -208,6 +294,7 @@ export function StudioMediaRoom({
       })
       .on(RoomEvent.Disconnected, () => {
         roomRef.current = null;
+        attemptedPreviewRef.current = false;
         setRoom(null);
         setConnectedParticipant(null);
         setCanPlaybackAudio(true);
@@ -254,7 +341,7 @@ export function StudioMediaRoom({
       }
 
       try {
-        await nextRoom.localParticipant.setCameraEnabled(true, buildVideoOptions(preferencesRef.current.videoInputId));
+        await nextRoom.localParticipant.setCameraEnabled(true, buildVideoOptions(videoInputId));
       } catch (cameraError) {
         publishErrors.push(cameraError instanceof Error ? `Camera: ${cameraError.message}` : "Camera unavailable.");
       }
@@ -292,6 +379,7 @@ export function StudioMediaRoom({
     currentRoom.disconnect();
     currentRoom.removeAllListeners();
     roomRef.current = null;
+    attemptedPreviewRef.current = false;
     setRoom(null);
     setConnectedParticipant(null);
     setConnectionState(ConnectionState.Disconnected);
@@ -406,6 +494,10 @@ export function StudioMediaRoom({
     };
     await persistPreferences(nextPreferences);
 
+    if (!roomRef.current || previewStream) {
+      await ensureLocalPreview(nextPreferences.videoInputId, true);
+    }
+
     if (roomRef.current && deviceId) {
       try {
         await roomRef.current.switchActiveDevice("videoinput", deviceId);
@@ -431,6 +523,12 @@ export function StudioMediaRoom({
     devices.videoInputs.find((device) => device.deviceId === preferences.videoInputId)?.label ?? "System default camera";
   const isDock = variant === "dock";
 
+  useEffect(() => {
+    if (localCameraTrack && previewStream) {
+      stopPreview();
+    }
+  }, [localCameraTrack, previewStream]);
+
   const remoteTiles = remoteParticipants
     .map((participant) => {
       const screenTrack = (participant.getTrackPublication(Track.Source.ScreenShare)?.track ?? null) as Track | null;
@@ -451,7 +549,7 @@ export function StudioMediaRoom({
       return {
         id: participant.identity,
         audioTrack,
-        subtitle: subtitleParts.join(" · "),
+        subtitle: subtitleParts.join(" / "),
         title: snapshotParticipant?.displayName ?? participant.name ?? participant.identity,
         videoTrack: screenTrack ?? videoTrack
       };
@@ -471,12 +569,22 @@ export function StudioMediaRoom({
     if (variant === "controlDock") {
       return (
         <div className="flex flex-col items-center gap-3">
+          <DockPreviewCard
+            label="Camera preview"
+            previewStream={previewStream}
+            subtitle={previewStream ? "Local camera preview" : "Preview your camera before you enter the studio."}
+            title="Not connected"
+            videoTrack={null}
+          />
           <div className="border border-white/10 bg-white/6 px-4 py-2 text-[11px] uppercase tracking-[0.3em] text-white/55">
             {busy === "connect" ? "Connecting" : "Ready"}
           </div>
           <div className="flex flex-wrap justify-center gap-3">
             <Button className="h-12 w-auto bg-[#b44f1f] px-6 text-white hover:bg-[#c45c2a]" disabled={busy === "connect"} onClick={() => void connectRoom()}>
               {busy === "connect" ? "Entering..." : connectLabel}
+            </Button>
+            <Button className="h-12 bg-white/8 px-5 text-white hover:bg-white/12" disabled={busy === "preview"} tone="ghost" onClick={() => void ensureLocalPreview(preferences.videoInputId, true)}>
+              {busy === "preview" ? "Loading preview..." : "Preview camera"}
             </Button>
             {preflightHref ? (
               <Link href={preflightHref}>
@@ -519,9 +627,37 @@ export function StudioMediaRoom({
           <div className={clsx("rounded-3xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700", isDock && "border-red-500/30 bg-red-500/10 text-red-100")}>{error}</div>
         ) : null}
 
+        <div className={clsx("overflow-hidden rounded-3xl border border-[var(--border)] bg-frame", isDock && "border-white/10 bg-[#121722]")}>
+          <div className="relative aspect-video">
+            {previewStream ? (
+              <video
+                autoPlay
+                className="h-full w-full object-cover"
+                muted
+                playsInline
+                ref={(element) => {
+                  if (!element || element.srcObject === previewStream) {
+                    return;
+                  }
+
+                  element.srcObject = previewStream;
+                  void element.play().catch(() => undefined);
+                }}
+              />
+            ) : (
+              <div className={clsx("flex h-full items-center justify-center px-6 text-center text-sm font-medium text-white/80", isDock && "text-white/58")}>
+                Preview your camera here before joining the room.
+              </div>
+            )}
+          </div>
+        </div>
+
         <div className="flex flex-wrap gap-3">
           <Button disabled={busy === "connect"} onClick={() => void connectRoom()}>
             {busy === "connect" ? "Entering..." : connectLabel}
+          </Button>
+          <Button disabled={busy === "preview"} tone="ghost" onClick={() => void ensureLocalPreview(preferences.videoInputId, true)}>
+            {busy === "preview" ? "Loading preview..." : "Preview camera"}
           </Button>
           {preflightHref ? (
             <Link href={preflightHref}>
@@ -536,6 +672,13 @@ export function StudioMediaRoom({
   if (variant === "controlDock") {
     return (
       <div className="flex flex-col items-center gap-3">
+        <DockPreviewCard
+          label={localScreenTrack ? "Screen share preview" : "Camera preview"}
+          previewStream={previewStream}
+          subtitle={localSnapshotParticipant ? `${formatStudioEnum(localSnapshotParticipant.role)} - ${formatStudioEnum(localSnapshotParticipant.state)}` : "Local preview"}
+          title={connectedParticipant?.displayName ?? "You"}
+          videoTrack={localScreenTrack ?? localCameraTrack}
+        />
         <div className="border border-white/10 bg-white/6 px-4 py-2 text-[11px] uppercase tracking-[0.3em] text-white/55">
           {formatConnectionState(connectionState)}
         </div>
@@ -677,6 +820,14 @@ export function StudioMediaRoom({
           <div className="rounded-3xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-100">{error}</div>
         ) : null}
 
+        <DockPreviewCard
+          label={localScreenTrack ? "Screen share preview" : "Camera preview"}
+          previewStream={previewStream}
+          subtitle={localSnapshotParticipant ? `${formatStudioEnum(localSnapshotParticipant.role)} / ${formatStudioEnum(localSnapshotParticipant.state)}` : "Local preview"}
+          title={connectedParticipant?.displayName ?? "You"}
+          videoTrack={localScreenTrack ?? localCameraTrack}
+        />
+
         <div className="grid gap-4 md:grid-cols-2">
           <Select className="border-white/10 bg-[#151922] text-white" label="Microphone" value={preferences.audioInputId ?? ""} onChange={(event) => void updateAudioInput(event.target.value)}>
             <option value="">System default</option>
@@ -770,7 +921,8 @@ export function StudioMediaRoom({
             audioTrack={localAudioTrack}
             emptyLabel="Join the LiveKit room to publish your camera."
             isLocal
-            subtitle={localSubtitleParts.join(" · ")}
+            previewStream={previewStream}
+            subtitle={localSubtitleParts.join(" / ")}
             title={connectedParticipant?.displayName ?? "You"}
             videoTrack={localScreenTrack ?? localCameraTrack}
           />
@@ -817,6 +969,73 @@ function MetricCard({
     >
       <p className={clsx("text-xs uppercase tracking-[0.2em] text-frame/55", tone === "studio" && "text-white/42")}>{label}</p>
       <p className={clsx("mt-2 text-lg font-semibold text-ink", tone === "studio" && "text-white")}>{value}</p>
+    </div>
+  );
+}
+
+function DockPreviewCard({
+  label,
+  previewStream,
+  subtitle,
+  title,
+  videoTrack
+}: {
+  label: string;
+  previewStream?: MediaStream | null;
+  subtitle: string;
+  title: string;
+  videoTrack: Track | null;
+}) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const element = videoRef.current;
+    if (!element) {
+      return;
+    }
+
+    if (videoTrack) {
+      videoTrack.attach(element);
+      void element.play().catch(() => undefined);
+
+      return () => {
+        videoTrack.detach(element);
+      };
+    }
+
+    if (!previewStream) {
+      element.srcObject = null;
+      return;
+    }
+
+    element.srcObject = previewStream;
+    void element.play().catch(() => undefined);
+
+    return () => {
+      if (element.srcObject === previewStream) {
+        element.srcObject = null;
+      }
+    };
+  }, [previewStream, videoTrack]);
+
+  return (
+    <div className="w-full max-w-[320px] overflow-hidden rounded-[22px] border border-white/10 bg-[#121722]">
+      <div className="relative aspect-video bg-[linear-gradient(180deg,#1c2330_0%,#10151c_100%)]">
+        <div className="absolute left-3 top-3 z-10 rounded-full bg-black/35 px-2.5 py-1 text-[10px] uppercase tracking-[0.25em] text-white/72">
+          {label}
+        </div>
+        {videoTrack || previewStream ? (
+          <video ref={videoRef} autoPlay className="h-full w-full object-cover" muted playsInline />
+        ) : (
+          <div className="flex h-full items-center justify-center px-6 text-center text-sm text-white/58">
+            Enter the studio to start your camera preview.
+          </div>
+        )}
+      </div>
+      <div className="px-4 py-3">
+        <p className="text-sm font-semibold text-white">{title}</p>
+        <p className="mt-1 text-xs text-white/50">{subtitle}</p>
+      </div>
     </div>
   );
 }

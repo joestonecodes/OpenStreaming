@@ -87,6 +87,20 @@ enum StudioLayout {
   MEDIA
 }
 
+enum StudioRunStatus {
+  REHEARSAL
+  LIVE
+  ENDED
+}
+
+enum StudioRunDestinationState {
+  READY
+  STANDBY
+  LIVE
+  ENDED
+  FAILED
+}
+
 model User {
   id                     String                   @id @default(cuid())
   email                  String                   @unique
@@ -109,6 +123,8 @@ model User {
   createdStudios         Studio[]                 @relation("StudioCreator")
   createdStudioScenes    StudioScene[]            @relation("StudioSceneCreator")
   createdStudioInvites   StudioInvite[]           @relation("StudioInviteCreator")
+  startedStudioRuns      StudioRun[]              @relation("StudioRunStarter")
+  authoredStudioRunEvents StudioRunEvent[]        @relation("StudioRunEventActor")
   studioParticipants     StudioParticipant[]      @relation("StudioParticipantUser")
   auditLogs              AuditLog[]               @relation("AuditActor")
 }
@@ -172,6 +188,7 @@ model Workspace {
   destinations       Destination[]
   broadcastEvents    BroadcastEvent[]
   studios            Studio[]
+  studioRuns         StudioRun[]
   entitlementGrants  EntitlementGrant[]
 }
 
@@ -321,6 +338,7 @@ model Destination {
   workspace          Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   createdBy          User                @relation("DestinationCreator", fields: [createdById], references: [id], onDelete: Restrict)
   eventMappings      BroadcastEventDestination[]
+  studioRunDestinations StudioRunDestination[]
 
   @@index([workspaceId])
 }
@@ -370,6 +388,7 @@ model BroadcastEvent {
   prerecordedAsset    Asset?                @relation("BroadcastEventPrerecorded", fields: [prerecordedAssetId], references: [id], onDelete: SetNull)
   countdownAsset      Asset?                @relation("BroadcastEventCountdown", fields: [countdownAssetId], references: [id], onDelete: SetNull)
   destinations        BroadcastEventDestination[]
+  studioRuns          StudioRun[]
 
   @@unique([workspaceId, slug])
   @@index([workspaceId, scheduledFor])
@@ -411,6 +430,7 @@ model Studio {
   scenes        StudioScene[] @relation("StudioScenes")
   invites       StudioInvite[]
   participants  StudioParticipant[]
+  runs          StudioRun[]
 
   @@index([workspaceId, createdAt])
 }
@@ -428,6 +448,7 @@ model StudioScene {
   studio          Studio    @relation("StudioScenes", fields: [studioId], references: [id], onDelete: Cascade)
   createdBy       User?     @relation("StudioSceneCreator", fields: [createdById], references: [id], onDelete: SetNull)
   activeForStudio Studio[]  @relation("ActiveStudioScene")
+  runEvents       StudioRunEvent[]
 
   @@index([studioId, position])
 }
@@ -471,7 +492,73 @@ model StudioParticipant {
   studio          Studio                 @relation(fields: [studioId], references: [id], onDelete: Cascade)
   invite          StudioInvite?          @relation(fields: [inviteId], references: [id], onDelete: SetNull)
   user            User?                  @relation("StudioParticipantUser", fields: [userId], references: [id], onDelete: SetNull)
+  runEvents       StudioRunEvent[]
 
   @@index([studioId, state])
   @@index([studioId, role])
+}
+
+model StudioRun {
+  id           String          @id @default(cuid())
+  workspaceId  String
+  studioId     String
+  eventId      String?
+  startedById  String?
+  status       StudioRunStatus
+  startedAt    DateTime        @default(now())
+  endedAt      DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  workspace    Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  studio       Studio          @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  event        BroadcastEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  startedBy    User?           @relation("StudioRunStarter", fields: [startedById], references: [id], onDelete: SetNull)
+  destinations StudioRunDestination[]
+  timeline     StudioRunEvent[]
+
+  @@index([workspaceId, startedAt])
+  @@index([studioId, startedAt])
+  @@index([eventId])
+}
+
+model StudioRunDestination {
+  id                 String                    @id @default(cuid())
+  runId              String
+  destinationId      String
+  eventDestinationId String?
+  position           Int                       @default(0)
+  name               String
+  provider           DestinationProvider
+  state              StudioRunDestinationState @default(READY)
+  healthNote         String?
+  lastError          String?
+  retryCount         Int                       @default(0)
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+  run                StudioRun                 @relation(fields: [runId], references: [id], onDelete: Cascade)
+  destination        Destination               @relation(fields: [destinationId], references: [id], onDelete: Restrict)
+
+  @@index([runId, position])
+  @@index([destinationId])
+}
+
+model StudioRunEvent {
+  id            String            @id @default(cuid())
+  runId         String
+  actorId       String?
+  sceneId       String?
+  participantId String?
+  eventType     String
+  message       String
+  metadata      Json              @default("{}")
+  occurredAt    DateTime          @default(now())
+  createdAt     DateTime          @default(now())
+  run           StudioRun         @relation(fields: [runId], references: [id], onDelete: Cascade)
+  actor         User?             @relation("StudioRunEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+  scene         StudioScene?      @relation(fields: [sceneId], references: [id], onDelete: SetNull)
+  participant   StudioParticipant? @relation(fields: [participantId], references: [id], onDelete: SetNull)
+
+  @@index([runId, occurredAt])
+  @@index([sceneId])
+  @@index([participantId])
 }
