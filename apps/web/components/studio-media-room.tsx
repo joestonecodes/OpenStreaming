@@ -75,8 +75,26 @@ function shouldRetryPreviewWithoutDevice(error: unknown) {
   return error instanceof DOMException && (error.name === "NotFoundError" || error.name === "OverconstrainedError");
 }
 
+function shouldRetryCameraWithoutDevice(error: unknown) {
+  if (error instanceof DOMException) {
+    return (
+      error.name === "NotFoundError" ||
+      error.name === "OverconstrainedError" ||
+      error.name === "NotReadableError" ||
+      error.name === "AbortError"
+    );
+  }
+
+  return error instanceof Error && /camera|videoinput|device/i.test(error.message);
+}
+
 function extractPreviewDeviceId(stream: MediaStream) {
   return stream.getVideoTracks()[0]?.getSettings().deviceId;
+}
+
+function extractActiveCameraDeviceId(room: Room) {
+  const track = room.localParticipant.getTrackPublication(Track.Source.Camera)?.track as { mediaStreamTrack?: MediaStreamTrack } | null;
+  return track?.mediaStreamTrack?.getSettings().deviceId;
 }
 
 function extractParticipantId(identity: string) {
@@ -187,6 +205,15 @@ export function StudioMediaRoom({
     });
   }
 
+  function releasePreviewStream(stream?: MediaStream | null) {
+    if (!stream) {
+      return;
+    }
+
+    stream.getTracks().forEach((track) => track.stop());
+    setPreviewStream((currentStream) => (currentStream === stream ? null : currentStream));
+  }
+
   async function loadDevices(requestPermissions: boolean) {
     try {
       const [audioInputs, videoInputs] = await Promise.all([
@@ -258,6 +285,28 @@ export function StudioMediaRoom({
     setRoomVersion((currentVersion) => currentVersion + 1);
   }
 
+  async function enableCamera(roomInstance: Room, preferredDeviceId?: string) {
+    const nextDeviceOptions = buildVideoOptions(preferredDeviceId);
+
+    try {
+      await roomInstance.localParticipant.setCameraEnabled(true, nextDeviceOptions);
+    } catch (cameraError) {
+      if (!preferredDeviceId || !shouldRetryCameraWithoutDevice(cameraError)) {
+        throw cameraError;
+      }
+
+      await roomInstance.localParticipant.setCameraEnabled(true, buildVideoOptions());
+
+      const resolvedDeviceId = extractActiveCameraDeviceId(roomInstance);
+      if (resolvedDeviceId && resolvedDeviceId !== preferencesRef.current.videoInputId) {
+        await persistPreferences({
+          ...preferencesRef.current,
+          videoInputId: resolvedDeviceId
+        });
+      }
+    }
+  }
+
   async function connectRoom() {
     if (busy || roomRef.current) {
       return;
@@ -268,6 +317,7 @@ export function StudioMediaRoom({
 
     const preview = await ensureLocalPreview(preferencesRef.current.videoInputId, true);
     const videoInputId = preview ? extractPreviewDeviceId(preview) ?? preferencesRef.current.videoInputId : preferencesRef.current.videoInputId;
+    releasePreviewStream(preview);
 
     const nextRoom = new Room({
       adaptiveStream: true,
@@ -353,7 +403,7 @@ export function StudioMediaRoom({
       }
 
       try {
-        await nextRoom.localParticipant.setCameraEnabled(true, buildVideoOptions(videoInputId));
+        await enableCamera(nextRoom, videoInputId);
       } catch (cameraError) {
         publishErrors.push(cameraError instanceof Error ? `Camera: ${cameraError.message}` : "Camera unavailable.");
       }
@@ -431,10 +481,15 @@ export function StudioMediaRoom({
     setError(null);
 
     try {
-      await currentRoom.localParticipant.setCameraEnabled(
-        !isTrackEnabled(currentRoom, Track.Source.Camera),
-        buildVideoOptions(preferencesRef.current.videoInputId)
-      );
+      const shouldEnable = !isTrackEnabled(currentRoom, Track.Source.Camera);
+
+      if (shouldEnable) {
+        releasePreviewStream(previewStream);
+        await enableCamera(currentRoom, preferencesRef.current.videoInputId);
+      } else {
+        await currentRoom.localParticipant.setCameraEnabled(false);
+      }
+
       bumpRoomVersion();
     } catch (toggleError) {
       setError(toggleError instanceof Error ? toggleError.message : "Unable to update camera state.");
