@@ -27,18 +27,18 @@ type StagePublishedFeed = StudioMediaFeed & { participantId: string };
 
 function backgroundClasses(background: StudioStageSceneConfig["background"]) {
   if (background === "linen") {
-    return "bg-[linear-gradient(135deg,#d8d1c6_0%,#b9b0a2_45%,#7f7668_100%)]";
+    return "bg-[linear-gradient(135deg,#f3eee7_0%,#d8cfc2_48%,#a59682_100%)]";
   }
 
   if (background === "signal") {
-    return "bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.14),transparent_26%),linear-gradient(135deg,#7f1d1d_0%,#b91c1c_42%,#f97316_100%)]";
+    return "bg-[radial-gradient(circle_at_top_left,_rgba(255,255,255,0.18),transparent_28%),linear-gradient(135deg,#8a2d20_0%,#c84d26_44%,#ef9d4e_100%)]";
   }
 
   if (background === "midnight") {
-    return "bg-[radial-gradient(circle_at_top,_rgba(96,165,250,0.22),transparent_28%),linear-gradient(135deg,#0f172a_0%,#172554_40%,#1d4ed8_100%)]";
+    return "bg-[radial-gradient(circle_at_top,_rgba(138,181,226,0.28),transparent_28%),linear-gradient(135deg,#32405a_0%,#40557a_44%,#6f93c7_100%)]";
   }
 
-  return "bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.1),transparent_24%),linear-gradient(135deg,#101418_0%,#171b22_48%,#232933_100%)]";
+  return "bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.14),transparent_24%),linear-gradient(135deg,#433a33_0%,#6b5e53_46%,#b8a792_100%)]";
 }
 
 function assignParticipantToSlot(config: StudioStageSceneConfig, slotId: string, participantId: string) {
@@ -65,38 +65,38 @@ function updateSlotShape(config: StudioStageSceneConfig, slotId: string, shape: 
 
 function studioStatusBadgeClass(status: StudioSnapshot["studio"]["status"]) {
   if (status === "LIVE") {
-    return "border border-red-500/30 bg-red-500/14 text-red-100";
+    return "border border-[rgba(199,63,50,0.16)] bg-[rgba(199,63,50,0.08)] text-[#9f3429]";
   }
 
   if (status === "REHEARSAL") {
-    return "border border-amber-500/30 bg-amber-500/14 text-amber-100";
+    return "border border-[rgba(221,91,0,0.16)] bg-[rgba(221,91,0,0.08)] text-[#a64a08]";
   }
 
   if (status === "ENDED") {
-    return "border border-white/12 bg-white/8 text-white/72";
+    return "border border-[var(--line)] bg-[var(--surface-muted)] text-[var(--muted)]";
   }
 
-  return "border border-sky-500/30 bg-sky-500/14 text-sky-100";
+  return "border border-[rgba(0,117,222,0.16)] bg-[var(--accent-tint)] text-[var(--accent-soft)]";
 }
 
 function participantStateBadgeClass(state: Participant["state"]) {
   if (state === "ON_STAGE") {
-    return "border border-emerald-500/30 bg-emerald-500/14 text-emerald-100";
+    return "border border-[rgba(26,174,57,0.16)] bg-[rgba(26,174,57,0.08)] text-[#12792a]";
   }
 
   if (state === "BACKSTAGE") {
-    return "border border-sky-500/30 bg-sky-500/14 text-sky-100";
+    return "border border-[rgba(0,117,222,0.16)] bg-[var(--accent-tint)] text-[var(--accent-soft)]";
   }
 
   if (state === "GREENROOM") {
-    return "border border-violet-500/30 bg-violet-500/14 text-violet-100";
+    return "border border-[rgba(57,28,87,0.16)] bg-[rgba(57,28,87,0.08)] text-[#5a3a7f]";
   }
 
   if (state === "REMOVED") {
-    return "border border-red-500/30 bg-red-500/14 text-red-100";
+    return "border border-[rgba(199,63,50,0.16)] bg-[rgba(199,63,50,0.08)] text-[#9f3429]";
   }
 
-  return "border border-white/12 bg-white/8 text-white/72";
+  return "border border-[var(--line)] bg-[var(--surface-muted)] text-[var(--muted)]";
 }
 
 function removeParticipantFromSlots(config: StudioStageSceneConfig, participantId: string) {
@@ -489,11 +489,11 @@ export default function StudioStagePage() {
   }
 
   if (loading) {
-    return <div className="p-6 text-sm text-white/60">Loading stage...</div>;
+    return <div className="studio-page p-6 text-sm text-[var(--muted)]">Loading stage...</div>;
   }
 
   if (!snapshot || !activeScene || !draft) {
-    return <div className="p-6 text-sm text-red-300">{error ?? "Stage unavailable."}</div>;
+    return <div className="studio-page p-6 text-sm text-[var(--danger)]">{error ?? "Stage unavailable."}</div>;
   }
 
   const onStage = snapshot.participants.filter((participant) => participant.state === "ON_STAGE");
@@ -514,20 +514,22 @@ export default function StudioStagePage() {
       .filter((feed): feed is StagePublishedFeed => Boolean(feed.participantId))
       .map((feed) => [feed.participantId, feed] as const)
   );
+  const panel = "paper-panel";
+  const mutedPanel = "paper-panel-muted";
 
   return (
-    <div className="min-h-screen bg-[#090c12] text-white">
-      <div className="border-b border-white/8 bg-[#0d1016]/95 backdrop-blur">
+    <div className="studio-page">
+      <div className="border-b paper-divider bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-4 py-4 lg:px-6">
           <div>
-            <p className="text-[11px] uppercase tracking-[0.35em] text-white/45">OpenStream Studio</p>
+            <p className="paper-kicker">OpenStream Studio</p>
             <div className="mt-2 flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-semibold text-white">{snapshot.studio.name}</h1>
+              <h1 className="paper-title text-[32px] leading-none tracking-[-0.625px]">{snapshot.studio.name}</h1>
               <span className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${studioStatusBadgeClass(snapshot.studio.status)}`}>
                 {formatStudioEnum(snapshot.studio.status)}
               </span>
             </div>
-            <p className="mt-2 text-sm text-white/50">
+            <p className="paper-body mt-2 text-sm">
               {snapshot.studio.description ?? "Stage-first production shell for scenes, guests, invites, and browser media."}
             </p>
           </div>
@@ -541,22 +543,22 @@ export default function StudioStagePage() {
 
           <div className="flex flex-wrap gap-2">
             <Link href={`/app/studios/${studioId}`}>
-              <Button className="bg-white/8 text-white hover:bg-white/12" tone="ghost">
+              <Button tone="ghost">
                 Control room
               </Button>
             </Link>
             <Link href={`/app/studios/${studioId}/preflight`}>
-              <Button className="bg-white/8 text-white hover:bg-white/12" tone="ghost">
+              <Button tone="ghost">
                 Devices
               </Button>
             </Link>
-            <Button className="bg-white/8 text-white hover:bg-white/12" disabled={busy === "status:REHEARSAL"} tone="ghost" onClick={() => void setStudioStatus("REHEARSAL")}>
+            <Button disabled={busy === "status:REHEARSAL"} tone="ghost" onClick={() => void setStudioStatus("REHEARSAL")}>
               Rehearsal
             </Button>
             <Button disabled={busy === "status:LIVE"} onClick={() => void setStudioStatus("LIVE")}>
               Go live
             </Button>
-            <Button className="border-white/10 bg-white/12 text-white hover:bg-white/16" disabled={busy === "status:ENDED"} tone="secondary" onClick={() => void setStudioStatus("ENDED")}>
+            <Button disabled={busy === "status:ENDED"} tone="secondary" onClick={() => void setStudioStatus("ENDED")}>
               End show
             </Button>
           </div>
@@ -564,16 +566,20 @@ export default function StudioStagePage() {
       </div>
 
       <div className="mx-auto max-w-[1600px] px-4 py-4 lg:px-6">
-        {error ? <div className="mb-4 rounded-[18px] border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-100">{error}</div> : null}
+        {error ? (
+          <div className="mb-4 rounded-[12px] border border-[rgba(199,63,50,0.16)] bg-[rgba(199,63,50,0.08)] px-4 py-3 text-sm text-[#9f3429]">
+            {error}
+          </div>
+        ) : null}
 
         <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)_360px]">
-          <div className="rounded-[26px] border border-white/8 bg-[#0f131a] p-3">
+          <div className={`${panel} p-3`}>
             <div className="mb-3 flex items-center justify-between gap-3 px-1">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.35em] text-white/42">Scenes</p>
-                <p className="mt-1 text-sm text-white/55">{snapshot.scenes.length} ready to switch</p>
+                <p className="paper-kicker">Scenes</p>
+                <p className="paper-body mt-1 text-sm">{snapshot.scenes.length} ready to switch</p>
               </div>
-              <Button className="bg-white/8 px-3 text-white hover:bg-white/12" disabled={busy === "scene:create"} tone="ghost" onClick={() => void handleCreateScene()}>
+              <Button disabled={busy === "scene:create"} tone="ghost" onClick={() => void handleCreateScene()}>
                 {busy === "scene:create" ? "Adding..." : "+ Scene"}
               </Button>
             </div>
@@ -582,33 +588,34 @@ export default function StudioStagePage() {
                 <button
                   key={scene.id}
                   className={`w-full rounded-[20px] border p-3 text-left transition ${
-                    scene.id === activeScene.id ? "border-[#4673ff] bg-[#1b2750]" : "border-white/8 bg-[#141922] hover:border-white/14 hover:bg-[#171d28]"
+                    scene.id === activeScene.id
+                      ? "border-[rgba(0,117,222,0.18)] bg-[var(--accent-tint)]"
+                      : "border-[var(--line)] bg-[var(--surface-muted)] hover:border-[var(--line-strong)] hover:bg-[var(--surface)]"
                   }`}
                   onClick={() => void mutate(`/scenes/${scene.id}/activate`)}
                   type="button"
                 >
-                  <div className="aspect-video rounded-[14px] border border-white/8 bg-[linear-gradient(180deg,#1b2230_0%,#0e1219_100%)]" />
-                  <p className="mt-3 text-sm font-semibold text-white">{scene.name}</p>
-                  <p className="mt-1 text-xs text-white/50">{studioLayoutLabels[scene.layout]}</p>
+                  <div className="paper-video aspect-video rounded-[14px]" />
+                  <p className="paper-title mt-3 text-sm">{scene.name}</p>
+                  <p className="paper-body mt-1 text-xs">{studioLayoutLabels[scene.layout]}</p>
                 </button>
               ))}
             </div>
-            <Button className="mt-3 w-full bg-white/8 text-white hover:bg-white/12" disabled={busy === "scene:duplicate"} tone="ghost" onClick={() => void handleDuplicateScene()}>
+            <Button className="mt-3 w-full" disabled={busy === "scene:duplicate"} tone="ghost" onClick={() => void handleDuplicateScene()}>
               {busy === "scene:duplicate" ? "Duplicating..." : "Duplicate selected scene"}
             </Button>
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-[28px] border border-white/8 bg-[#0f131a] p-4">
+            <div className={`${panel} p-4`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.35em] text-white/42">Stage</p>
-                  <h2 className="mt-2 text-2xl font-semibold text-white">{activeScene.name}</h2>
-                  <p className="mt-2 text-sm text-white/55">Preview in the center, layouts below, guests and invites on the rail.</p>
+                  <p className="paper-kicker">Stage</p>
+                  <h2 className="paper-title mt-2 text-[28px] leading-[1.05] tracking-[-0.625px]">{activeScene.name}</h2>
+                  <p className="paper-body mt-2 text-sm">Preview in the center, layouts below, guests and invites on the rail.</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    className="bg-white/8 text-white hover:bg-white/12"
                     tone="ghost"
                     onClick={() =>
                       void saveScene(
@@ -624,16 +631,16 @@ export default function StudioStagePage() {
                   >
                     Autofill stage
                   </Button>
-                  <Button className="bg-white/8 text-white hover:bg-white/12" tone="ghost" onClick={() => setActivePanel("invites")}>
+                  <Button tone="ghost" onClick={() => setActivePanel("invites")}>
                     Invite guest
                   </Button>
                 </div>
               </div>
 
-            <div className={`mt-4 relative aspect-video overflow-hidden rounded-[28px] border border-white/8 ${backgroundClasses(draft.background)}`}>
-              <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-[linear-gradient(180deg,rgba(0,0,0,0.45),transparent)] px-4 py-4">
-                <span className="rounded-full bg-black/35 px-3 py-1 text-[11px] uppercase tracking-[0.3em] text-white/68">Program preview</span>
-                <span className="rounded-full bg-black/35 px-3 py-1 text-[11px] text-white/68">{studioLayoutLabels[activeScene.layout]}</span>
+            <div className={`mt-4 relative aspect-video overflow-hidden rounded-[16px] border border-[rgba(0,0,0,0.08)] ${backgroundClasses(draft.background)}`}>
+              <div className="absolute inset-x-0 top-0 flex items-center justify-between bg-[linear-gradient(180deg,rgba(36,32,29,0.22),transparent)] px-4 py-4">
+                <span className="rounded-full border border-white/40 bg-white/25 px-3 py-1 text-[11px] uppercase tracking-[0.3em] text-white">Program preview</span>
+                <span className="rounded-full border border-white/35 bg-white/18 px-3 py-1 text-[11px] text-white">{studioLayoutLabels[activeScene.layout]}</span>
               </div>
               {draft.slots.map((slot) => {
                 const participant = slot.participantId ? snapshot.participants.find((entry) => entry.id === slot.participantId) ?? null : null;
@@ -642,8 +649,10 @@ export default function StudioStagePage() {
                   <button
                     key={slot.id}
                     className={`absolute overflow-hidden border transition ${
-                      selectedSlotId === slot.id ? "border-white bg-white/12" : "border-white/18 bg-black/22 hover:border-white/30"
-                    } ${slot.shape === "circle" ? "rounded-full" : slot.shape === "square" ? "rounded-md" : "rounded-[18px]"}`}
+                      selectedSlotId === slot.id
+                        ? "border-white/80 bg-white/18 shadow-[0_0_0_1px_rgba(255,255,255,0.22)]"
+                        : "border-white/35 bg-[rgba(255,255,255,0.12)] hover:border-white/60 hover:bg-[rgba(255,255,255,0.18)]"
+                    } ${slot.shape === "circle" ? "rounded-full" : slot.shape === "square" ? "rounded-[8px]" : "rounded-[16px]"}`}
                     onClick={() => {
                       setSelectedSlotId(slot.id);
                       setActivePanel("style");
@@ -668,7 +677,11 @@ export default function StudioStagePage() {
                 {Object.entries(studioLayoutLabels).map(([value, label]) => (
                   <button
                     key={value}
-                    className={`rounded-full px-3 py-2 text-sm transition ${activeScene.layout === value ? "bg-[#3569ff] text-white" : "bg-white/6 text-white/72 hover:bg-white/10"}`}
+                    className={`rounded-full border px-3 py-2 text-sm font-medium transition ${
+                      activeScene.layout === value
+                        ? "border-[rgba(0,117,222,0.16)] bg-[var(--accent-tint)] text-[var(--accent-soft)]"
+                        : "border-[var(--line)] bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface)]"
+                    }`}
                     onClick={() => void saveScene(remapLayout(draft, value as StudioLayoutValue), value as StudioLayoutValue)}
                     type="button"
                   >
@@ -678,35 +691,33 @@ export default function StudioStagePage() {
             </div>
 
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
-              <div className="rounded-[28px] border border-white/8 bg-[#0f131a] p-4">
+              <div className={`${mutedPanel} p-4`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.35em] text-white/42">Live controls</p>
-                    <h3 className="mt-2 text-xl font-semibold text-white">Run the show from one strip</h3>
-                    <p className="mt-2 text-sm text-white/55">Use show state, labels, outputs, and invites without leaving the stage route.</p>
+                    <p className="paper-kicker">Live controls</p>
+                    <h3 className="paper-title mt-2 text-[22px] leading-[1.1]">Run the show from one strip</h3>
+                    <p className="paper-body mt-2 text-sm">Use show state, labels, outputs, and invites without leaving the stage route.</p>
                   </div>
-                  <div className="rounded-full border border-white/10 bg-white/6 px-3 py-2 text-xs uppercase tracking-[0.2em] text-white/65">
+                  <div className="paper-pill uppercase tracking-[0.2em]">
                     {studioStatusSummary(snapshot.studio.status)}
                   </div>
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <Button className="bg-white/8 text-white hover:bg-white/12" disabled={busy === "status:REHEARSAL"} tone="ghost" onClick={() => void setStudioStatus("REHEARSAL")}>
+                  <Button disabled={busy === "status:REHEARSAL"} tone="ghost" onClick={() => void setStudioStatus("REHEARSAL")}>
                     Rehearsal
                   </Button>
                   <Button disabled={busy === "status:LIVE"} onClick={() => void setStudioStatus("LIVE")}>
                     Go live
                   </Button>
-                  <Button className="bg-white/8 text-white hover:bg-white/12" tone="ghost" onClick={() => void saveScene({ ...draft, showLabels: !draft.showLabels })}>
+                  <Button tone="ghost" onClick={() => void saveScene({ ...draft, showLabels: !draft.showLabels })}>
                     {draft.showLabels ? "Hide name labels" : "Show name labels"}
                   </Button>
-                  <Button className="bg-white/8 text-white hover:bg-white/12" tone="ghost" onClick={() => setActivePanel("invites")}>
+                  <Button tone="ghost" onClick={() => setActivePanel("invites")}>
                     Open invites
                   </Button>
                   <Link href="/app/destinations">
-                    <Button className="bg-white/8 text-white hover:bg-white/12" tone="ghost">
-                      Outputs
-                    </Button>
+                    <Button tone="ghost">Outputs</Button>
                   </Link>
                 </div>
 
@@ -718,10 +729,10 @@ export default function StudioStagePage() {
                 </div>
               </div>
 
-              <div className="rounded-[28px] border border-white/8 bg-[#0f131a] p-4">
+              <div className={`${mutedPanel} p-4`}>
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.35em] text-white/42">Control dock</p>
-                  <p className="mt-1 text-sm text-white/55">Primary live controls stay pinned beside the program preview.</p>
+                  <p className="paper-kicker">Control dock</p>
+                  <p className="paper-body mt-1 text-sm">Primary live controls stay pinned beside the program preview.</p>
                 </div>
                 <div className="mt-4">
                   <StudioMediaRoom
@@ -745,23 +756,23 @@ export default function StudioStagePage() {
             </div>
             </div>
 
-            <div className="hidden rounded-[28px] border border-white/8 bg-[#0f131a] p-4">
+            <div className={`hidden ${mutedPanel} p-4`}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.35em] text-white/42">Sources</p>
-                  <p className="mt-1 text-sm text-white/55">Drag these onto the stage or use the controls to prepare each source.</p>
+                  <p className="paper-kicker">Sources</p>
+                  <p className="paper-body mt-1 text-sm">Drag these onto the stage or use the controls to prepare each source.</p>
                 </div>
-                {selectedSlot ? <div className="rounded-full border border-white/10 bg-white/6 px-3 py-2 text-xs text-white/70">Selected: {selectedSlot.id.replace("slot-", "Shot ")}</div> : null}
+                {selectedSlot ? <div className="paper-pill">Selected: {selectedSlot.id.replace("slot-", "Shot ")}</div> : null}
               </div>
               <div className="mb-3 grid gap-3 md:grid-cols-[180px_180px_auto]">
-                <Select className="border-white/10 bg-[#151922] text-white" label="Background" value={draft.background} onChange={(event) => void saveScene({ ...draft, background: event.target.value as StudioStageSceneConfig["background"] })}>
+                <Select label="Background" value={draft.background} onChange={(event) => void saveScene({ ...draft, background: event.target.value as StudioStageSceneConfig["background"] })}>
                   {Object.entries(studioStageBackgroundLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </Select>
-                <Select className="border-white/10 bg-[#151922] text-white" label="Frame shape" value={selectedSlot?.shape ?? "rounded"} onChange={(event) => selectedSlot ? void saveScene(updateSlotShape(draft, selectedSlot.id, event.target.value as StudioStageSlot["shape"])) : undefined}>
+                <Select label="Frame shape" value={selectedSlot?.shape ?? "rounded"} onChange={(event) => selectedSlot ? void saveScene(updateSlotShape(draft, selectedSlot.id, event.target.value as StudioStageSlot["shape"])) : undefined}>
                   {studioStageSlotShapes.map((shape) => <option key={shape} value={shape}>{shape}</option>)}
                 </Select>
                 <div className="flex items-end">
-                  <Button className="bg-white/10 text-white hover:bg-white/16" tone="ghost" onClick={() => void saveScene({ ...draft, showLabels: !draft.showLabels })}>
+                  <Button tone="ghost" onClick={() => void saveScene({ ...draft, showLabels: !draft.showLabels })}>
                     {draft.showLabels ? "Hide labels" : "Show labels"}
                   </Button>
                 </div>
@@ -771,18 +782,18 @@ export default function StudioStagePage() {
                 {[...onStage, ...backstage].map((participant) => (
                   <div
                     key={participant.id}
-                    className="min-w-[240px] rounded-[18px] border border-white/8 bg-[#121722] p-3"
+                    className={`${mutedPanel} min-w-[240px] p-3`}
                     draggable
                     onDragStart={(event) => {
                       event.dataTransfer.setData("text/openstream-participant", participant.id);
                       event.dataTransfer.effectAllowed = "move";
                     }}
                   >
-                    <div className="aspect-video rounded-[12px] border border-white/8 bg-[linear-gradient(180deg,#222833_0%,#11151b_100%)]" />
+                    <div className="paper-video aspect-video rounded-[12px]" />
                     <div className="mt-3 flex items-center justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-white">{participant.displayName}</p>
-                        <p className="mt-1 text-xs text-white/50">{formatStudioEnum(participant.role)} · {participant.isReady ? "Ready" : "Needs prep"}</p>
+                        <p className="paper-title text-sm">{participant.displayName}</p>
+                        <p className="paper-body mt-1 text-xs">{formatStudioEnum(participant.role)} - {participant.isReady ? "Ready" : "Needs prep"}</p>
                       </div>
                       <span className={`inline-flex rounded-full px-2 py-1 text-[11px] font-medium ${participantStateBadgeClass(participant.state)}`}>
                         {formatStudioEnum(participant.state)}
@@ -795,17 +806,17 @@ export default function StudioStagePage() {
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-[28px] border border-white/8 bg-[#0f131a] p-4">
+            <div className={`${panel} p-4`}>
               <div className="flex flex-wrap gap-2">
                 <PanelTab active={activePanel === "guests"} count={snapshot.stats.participantCount} label="Guests" onClick={() => setActivePanel("guests")} />
                 <PanelTab active={activePanel === "invites"} count={activeInvites.length} label="Invites" onClick={() => setActivePanel("invites")} />
                 <PanelTab active={activePanel === "style"} label="Style" onClick={() => setActivePanel("style")} />
               </div>
               {activePanel === "style" && selectedSlot ? (
-                <div className="mt-4 rounded-[18px] border border-white/8 bg-[#121722] p-4">
-                  <p className="text-base font-semibold text-white">{formatSlotLabel(selectedSlot.id)}</p>
-                  <p className="mt-1 text-sm text-white/55">
-                    {selectedParticipant ? `${selectedParticipant.displayName} - ${formatStudioEnum(selectedParticipant.state)}` : "Select a slot and assign a source."}
+                <div className={`${mutedPanel} mt-4 p-4`}>
+                  <p className="paper-title text-base">{formatSlotLabel(selectedSlot.id)}</p>
+                  <p className="paper-body mt-1 text-sm">
+                    {selectedParticipant ? `${selectedParticipant.displayName} · ${formatStudioEnum(selectedParticipant.state)}` : "Select a slot and assign a source."}
                   </p>
                 </div>
               ) : activePanel === "guests" ? (
@@ -815,37 +826,37 @@ export default function StudioStagePage() {
                   <RailMetric label="On stage" value={onStage.length} />
                 </div>
               ) : activePanel === "invites" ? (
-                <p className="mt-4 text-sm text-white/55">Create role-based guest access without leaving the stage route.</p>
+                <p className="paper-body mt-4 text-sm">Create role-based guest access without leaving the stage route.</p>
               ) : null}
             </div>
 
             {activePanel === "guests" ? (
-            <div className="rounded-[28px] border border-white/8 bg-[#0f131a] p-4">
+            <div className={`${panel} p-4`}>
               <div className="mb-4 flex items-center justify-between">
-                <p className="text-[11px] uppercase tracking-[0.35em] text-white/42">Greenroom</p>
-                <Link href={`/app/studios/${studioId}`} className="text-xs text-white/55 underline underline-offset-4">Control room</Link>
+                <p className="paper-kicker">Greenroom</p>
+                <Link href={`/app/studios/${studioId}`} className="text-xs text-[var(--muted)] underline underline-offset-4">Control room</Link>
               </div>
               <div className="space-y-3">
                 {greenroom.length ? (
                   greenroom.slice(0, 4).map((participant) => (
-                    <div key={participant.id} className="flex items-center justify-between gap-3 rounded-[16px] border border-white/8 bg-[#121722] p-3">
+                    <div key={participant.id} className={`${mutedPanel} flex items-center justify-between gap-3 p-3`}>
                       <div>
-                        <p className="text-sm font-semibold text-white">{participant.displayName}</p>
-                        <p className="mt-1 text-xs text-white/50">{participant.isReady ? "Ready to admit" : "Waiting in greenroom"}</p>
+                        <p className="paper-title text-sm">{participant.displayName}</p>
+                        <p className="paper-body mt-1 text-xs">{participant.isReady ? "Ready to admit" : "Waiting in greenroom"}</p>
                       </div>
-                      <Button className="bg-white/8 px-3 text-white hover:bg-white/12" tone="ghost" onClick={() => void moveParticipant(participant, "BACKSTAGE")}>
+                      <Button tone="ghost" onClick={() => void moveParticipant(participant, "BACKSTAGE")}>
                         Admit backstage
                       </Button>
                     </div>
                   ))
                 ) : (
-                  <div className="rounded-[16px] border border-dashed border-white/10 bg-[#121722] p-3 text-sm text-white/50">No guests waiting.</div>
+                  <div className="rounded-[12px] border border-dashed border-[var(--line)] bg-[var(--surface-muted)] p-3 text-sm text-[var(--muted)]">No guests waiting.</div>
                 )}
               </div>
 
                 <div className="mt-5">
-                  <p className="mb-3 text-[11px] uppercase tracking-[0.3em] text-white/42">Source library</p>
-                  <div className="mb-3 rounded-[16px] border border-white/8 bg-[#121722] px-3 py-2 text-xs text-white/58">
+                  <p className="paper-kicker mb-3">Source library</p>
+                  <div className={`${mutedPanel} mb-3 px-3 py-2 text-xs text-[var(--muted)]`}>
                     {selectedSlot ? `${selectedSlotLabel} is armed. Add or drag a source to replace that shot.` : "Pick a shot on the stage, then add or drag a source."}
                   </div>
                   <div className="space-y-3">
@@ -853,7 +864,7 @@ export default function StudioStagePage() {
                     liveSources.map((participant) => (
                       <div
                         key={participant.id}
-                        className="rounded-[16px] border border-white/8 bg-[#121722] p-3"
+                        className={`${mutedPanel} p-3`}
                         draggable
                         onDragStart={(event) => {
                           event.dataTransfer.setData("text/openstream-participant", participant.id);
@@ -862,23 +873,23 @@ export default function StudioStagePage() {
                       >
                         <div className="flex items-center justify-between gap-3">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-white">{participant.displayName}</p>
-                            <p className="mt-1 text-xs text-white/50">{formatStudioEnum(participant.role)}</p>
+                            <p className="paper-title truncate text-sm">{participant.displayName}</p>
+                            <p className="paper-body mt-1 text-xs">{formatStudioEnum(participant.role)}</p>
                           </div>
                           <span className={`inline-flex rounded-full px-2 py-1 text-[11px] font-medium ${participantStateBadgeClass(participant.state)}`}>
                             {formatStudioEnum(participant.state)}
                           </span>
                         </div>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          <Button className="bg-white/8 px-3 text-white hover:bg-white/12" tone="ghost" onClick={() => void assignParticipantToShot(participant)}>
+                          <Button tone="ghost" onClick={() => void assignParticipantToShot(participant)}>
                             Add to {selectedSlotLabel}
                           </Button>
                           {participant.state === "ON_STAGE" ? (
-                            <Button className="bg-white/8 px-3 text-white hover:bg-white/12" tone="ghost" onClick={() => void moveParticipant(participant, "BACKSTAGE")}>
+                            <Button tone="ghost" onClick={() => void moveParticipant(participant, "BACKSTAGE")}>
                               Backstage
                             </Button>
                           ) : (
-                            <Button className="bg-white/8 px-3 text-white hover:bg-white/12" tone="ghost" onClick={() => void moveParticipant(participant, "ON_STAGE")}>
+                            <Button tone="ghost" onClick={() => void moveParticipant(participant, "ON_STAGE")}>
                               Bring on
                             </Button>
                           )}
@@ -886,7 +897,7 @@ export default function StudioStagePage() {
                       </div>
                     ))
                   ) : (
-                    <div className="rounded-[16px] border border-dashed border-white/10 bg-[#121722] p-3 text-sm text-white/50">No backstage or on-stage sources yet.</div>
+                    <div className="rounded-[12px] border border-dashed border-[var(--line)] bg-[var(--surface-muted)] p-3 text-sm text-[var(--muted)]">No backstage or on-stage sources yet.</div>
                   )}
                 </div>
               </div>
@@ -894,10 +905,10 @@ export default function StudioStagePage() {
             ) : null}
 
             {activePanel === "invites" ? (
-              <div className="rounded-[28px] border border-white/8 bg-[#0f131a] p-4">
+              <div className={`${panel} p-4`}>
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.35em] text-white/42">Guest access</p>
-                  <h3 className="mt-2 text-xl font-semibold text-white">Create secure studio links</h3>
+                  <p className="paper-kicker">Guest access</p>
+                  <h3 className="paper-title mt-2 text-[22px] leading-[1.1]">Create secure studio links</h3>
                 </div>
 
                 <form className="mt-5 space-y-4" onSubmit={createInvite}>
@@ -914,9 +925,9 @@ export default function StudioStagePage() {
                 </form>
 
                 {latestInviteUrl ? (
-                  <div className="mt-5 rounded-[18px] border border-white/8 bg-[#121722] p-4">
-                    <p className="text-[11px] uppercase tracking-[0.25em] text-white/42">Latest invite</p>
-                    <a className="mt-3 block break-all text-sm font-medium text-[#8fb0ff] underline" href={latestInviteUrl} rel="noreferrer" target="_blank">
+                  <div className={`${mutedPanel} mt-5 p-4`}>
+                    <p className="paper-kicker">Latest invite</p>
+                    <a className="mt-3 block break-all text-sm font-medium text-[var(--accent)] underline" href={latestInviteUrl} rel="noreferrer" target="_blank">
                       {latestInviteUrl}
                     </a>
                   </div>
@@ -925,37 +936,37 @@ export default function StudioStagePage() {
                 <div className="mt-5 space-y-3">
                   {snapshot.invites.length ? (
                     snapshot.invites.map((invite) => (
-                      <div key={invite.id} className="rounded-[18px] border border-white/8 bg-[#121722] p-4">
+                      <div key={invite.id} className={`${mutedPanel} p-4`}>
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="text-sm font-semibold text-white">{invite.label ?? invite.email ?? "Link-only invite"}</p>
-                            <p className="mt-1 text-xs text-white/50">
-                              {formatStudioEnum(invite.role)} - expires {new Date(invite.expiresAt).toLocaleString()}
+                            <p className="paper-title text-sm">{invite.label ?? invite.email ?? "Link-only invite"}</p>
+                            <p className="paper-body mt-1 text-xs">
+                              {formatStudioEnum(invite.role)} · expires {new Date(invite.expiresAt).toLocaleString()}
                             </p>
                           </div>
-                          <span className={`inline-flex rounded-full px-2 py-1 text-[11px] font-medium ${invite.isActive ? "border border-emerald-500/30 bg-emerald-500/14 text-emerald-100" : "border border-white/10 bg-white/6 text-white/60"}`}>
+                          <span className={`inline-flex rounded-full px-2 py-1 text-[11px] font-medium ${invite.isActive ? "border border-[rgba(26,174,57,0.16)] bg-[rgba(26,174,57,0.08)] text-[#12792a]" : "border border-[var(--line)] bg-[var(--surface)] text-[var(--muted)]"}`}>
                             {invite.isActive ? "Active" : "Inactive"}
                           </span>
                         </div>
                       </div>
                     ))
                   ) : (
-                    <div className="rounded-[16px] border border-dashed border-white/10 bg-[#121722] p-3 text-sm text-white/50">No invite links created yet.</div>
+                    <div className="rounded-[12px] border border-dashed border-[var(--line)] bg-[var(--surface-muted)] p-3 text-sm text-[var(--muted)]">No invite links created yet.</div>
                   )}
                 </div>
               </div>
             ) : null}
 
             {activePanel === "style" ? (
-              <div className="rounded-[28px] border border-white/8 bg-[#0f131a] p-4">
+              <div className={`${panel} p-4`}>
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.35em] text-white/42">Style controls</p>
-                  <h3 className="mt-2 text-xl font-semibold text-white">Tune the active shot</h3>
-                  <p className="mt-2 text-sm text-white/55">Scene appearance stays tied to the selected layout and slot.</p>
+                  <p className="paper-kicker">Style controls</p>
+                  <h3 className="paper-title mt-2 text-[22px] leading-[1.1]">Tune the active shot</h3>
+                  <p className="paper-body mt-2 text-sm">Scene appearance stays tied to the selected layout and slot.</p>
                 </div>
 
                 <div className="mt-5 grid gap-4">
-                  <Select className="border-white/10 bg-[#151922] text-white" label="Background" value={draft.background} onChange={(event) => void saveScene({ ...draft, background: event.target.value as StudioStageSceneConfig["background"] })}>
+                  <Select label="Background" value={draft.background} onChange={(event) => void saveScene({ ...draft, background: event.target.value as StudioStageSceneConfig["background"] })}>
                     {Object.entries(studioStageBackgroundLabels).map(([value, label]) => (
                       <option key={value} value={value}>
                         {label}
@@ -963,7 +974,6 @@ export default function StudioStagePage() {
                     ))}
                   </Select>
                   <Select
-                    className="border-white/10 bg-[#151922] text-white"
                     label="Frame shape"
                     value={selectedSlot?.shape ?? "rounded"}
                     onChange={(event) =>
@@ -984,10 +994,10 @@ export default function StudioStagePage() {
                 </div>
 
                 <div className="mt-5 flex flex-wrap gap-2">
-                  <Button className="bg-white/8 text-white hover:bg-white/12" tone="ghost" onClick={() => void saveScene({ ...draft, showLabels: !draft.showLabels })}>
+                  <Button tone="ghost" onClick={() => void saveScene({ ...draft, showLabels: !draft.showLabels })}>
                     {draft.showLabels ? "Hide labels" : "Show labels"}
                   </Button>
-                  <Button className="bg-white/8 text-white hover:bg-white/12" disabled={!selectedSlot} tone="ghost" onClick={() => (selectedSlot ? void saveScene(clearSlot(draft, selectedSlot.id)) : undefined)}>
+                  <Button disabled={!selectedSlot} tone="ghost" onClick={() => (selectedSlot ? void saveScene(clearSlot(draft, selectedSlot.id)) : undefined)}>
                     Clear slot
                   </Button>
                 </div>
@@ -1073,9 +1083,9 @@ function StageSlotPreview({
 
 function StageCount({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-full border border-white/10 bg-white/6 px-3 py-2 text-xs text-white/72">
-      <span className="uppercase tracking-[0.22em] text-white/42">{label}</span>
-      <span className="ml-2 font-semibold text-white">{value}</span>
+    <div className="rounded-full border border-[var(--line)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--muted)]">
+      <span className="uppercase tracking-[0.22em] text-[var(--muted-soft)]">{label}</span>
+      <span className="ml-2 font-semibold text-[var(--text)]">{value}</span>
     </div>
   );
 }
@@ -1093,14 +1103,24 @@ function PanelTab({
 }) {
   return (
     <button
-      className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm transition ${
-        active ? "bg-[#3569ff] text-white" : "bg-white/6 text-white/70 hover:bg-white/10"
+      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition ${
+        active
+          ? "border-[rgba(0,117,222,0.16)] bg-[var(--accent-tint)] text-[var(--accent-soft)]"
+          : "border-[var(--line)] bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface)]"
       }`}
       onClick={onClick}
       type="button"
     >
       <span>{label}</span>
-      {typeof count === "number" ? <span className={`rounded-full px-2 py-0.5 text-[11px] ${active ? "bg-white/18" : "bg-white/10"}`}>{count}</span> : null}
+      {typeof count === "number" ? (
+        <span
+          className={`rounded-full px-2 py-0.5 text-[11px] ${
+            active ? "bg-[rgba(0,117,222,0.08)] text-[var(--accent-soft)]" : "bg-[var(--surface)] text-[var(--muted)]"
+          }`}
+        >
+          {count}
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -1115,19 +1135,19 @@ function ProductionStatCard({
   value: string;
 }) {
   return (
-    <div className="rounded-[18px] border border-white/8 bg-[#121722] p-4">
-      <p className="text-[11px] uppercase tracking-[0.25em] text-white/42">{label}</p>
-      <p className="mt-2 text-base font-semibold text-white">{value}</p>
-      <p className="mt-2 text-xs leading-5 text-white/50">{detail}</p>
+    <div className="paper-panel-muted p-4">
+      <p className="paper-kicker">{label}</p>
+      <p className="paper-title mt-2 text-base">{value}</p>
+      <p className="paper-body mt-2 text-xs leading-5">{detail}</p>
     </div>
   );
 }
 
 function RailMetric({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-[18px] border border-white/8 bg-[#121722] p-4">
-      <p className="text-[11px] uppercase tracking-[0.25em] text-white/42">{label}</p>
-      <p className="mt-2 text-xl font-semibold text-white">{value}</p>
+    <div className="paper-panel-muted p-4">
+      <p className="paper-kicker">{label}</p>
+      <p className="paper-title mt-2 text-xl">{value}</p>
     </div>
   );
 }

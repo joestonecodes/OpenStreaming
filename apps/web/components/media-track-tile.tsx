@@ -70,19 +70,19 @@ export function MediaTrackTile({
   }, [audioTrack, isLocal]);
 
   return (
-    <div className="overflow-hidden border border-[var(--border)] bg-white shadow-panel">
-      <div className="relative aspect-video bg-frame">
+    <div className="paper-panel overflow-hidden">
+      <div className="relative aspect-video bg-[linear-gradient(180deg,#e5dfd7_0%,#d2cbc2_100%)]">
         {videoTrack || previewStream ? (
           <video ref={videoRef} autoPlay className="h-full w-full object-cover" muted={isLocal} playsInline />
         ) : (
-          <div className="flex h-full items-center justify-center px-6 text-center text-sm font-medium text-white/80">
+          <div className="flex h-full items-center justify-center px-6 text-center text-sm font-medium text-[var(--muted)]">
             {emptyLabel ?? "No camera feed"}
           </div>
         )}
         {!isLocal && audioTrack ? <audio ref={audioRef} autoPlay /> : null}
       </div>
       <div className="px-4 py-4">
-        <p className="text-base font-semibold text-ink">{title}</p>
+        <p className="text-base font-semibold text-[var(--text)]">{title}</p>
         {subtitle ? <p className="mt-1 text-sm text-[var(--muted)]">{subtitle}</p> : null}
       </div>
     </div>

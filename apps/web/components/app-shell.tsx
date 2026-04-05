@@ -46,22 +46,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const showAdmin = Boolean(session?.user?.isInstanceAdmin);
 
   if (isStudioStage) {
-    return <div className="min-h-screen bg-[#0b0e13] text-white">{children}</div>;
+    return <div className="studio-page">{children}</div>;
   }
 
   return (
-    <div className="min-h-screen px-4 py-6 md:px-6">
+    <div className="studio-page-alt px-4 py-6 md:px-6">
       <div className="mx-auto flex max-w-7xl gap-6">
-        <aside className="hidden w-72 shrink-0 border border-[var(--border)] bg-frame p-5 text-white shadow-panel lg:block">
+        <aside className="paper-panel hidden w-72 shrink-0 p-5 lg:block">
           <div className="mb-8">
-            <p className="text-xs uppercase tracking-[0.3em] text-white/55">OpenStream</p>
-            <h1 className="mt-3 text-3xl font-semibold">Control Room</h1>
-            <p className="mt-2 text-sm text-white/65">Self-hosted studio operations without the SaaS lock-in.</p>
+            <p className="paper-kicker">OpenStream</p>
+            <h1 className="mt-3 text-[32px] font-bold tracking-[-0.75px] text-[var(--text)]">Control Room</h1>
+            <p className="mt-2 text-sm text-[var(--muted)]">Self-hosted studio operations without the SaaS lock-in.</p>
           </div>
-          <div className="mb-6 border border-white/10 bg-white/6 p-4">
-            <p className="text-xs uppercase tracking-[0.2em] text-white/55">Active Workspace</p>
+          <div className="mb-6 rounded-[12px] border border-[var(--line)] bg-[var(--surface-muted)] p-4">
+            <p className="paper-kicker">Active Workspace</p>
             <select
-              className="mt-3 w-full border border-white/10 bg-black/20 px-3 py-3 text-sm text-white outline-none"
+              className="mt-3 w-full rounded-[4px] border border-[var(--line)] bg-[var(--surface)] px-3 py-3 text-sm text-[var(--text)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[rgba(9,127,232,0.12)]"
               value={activeWorkspaceId ?? ""}
               onChange={(event) => setActiveWorkspaceId(event.target.value)}
             >
@@ -82,8 +82,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-3 border-l-2 px-4 py-3 text-sm transition ${
-                      active ? "border-white bg-white text-frame" : "border-transparent text-white/72 hover:bg-white/6 hover:text-white"
+                    className={`flex items-center gap-3 rounded-[8px] border px-4 py-3 text-sm transition ${
+                      active
+                        ? "border-[rgba(0,117,222,0.14)] bg-[var(--accent-tint)] text-[var(--accent-soft)]"
+                        : "border-transparent text-[var(--muted)] hover:border-[var(--line)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)]"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -92,9 +94,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 );
               })}
           </nav>
-          <div className="mt-8 border border-white/10 bg-black/15 p-4">
-            <p className="text-sm font-medium">{session?.user?.name}</p>
-            <p className="mt-1 text-xs text-white/60">{session?.user?.email}</p>
+          <div className="mt-8 rounded-[12px] border border-[var(--line)] bg-[var(--surface-muted)] p-4">
+            <p className="text-sm font-semibold text-[var(--text)]">{session?.user?.name}</p>
+            <p className="mt-1 text-xs text-[var(--muted)]">{session?.user?.email}</p>
             <Button className="mt-4 w-full" tone="secondary" onClick={logout}>
               Sign out
             </Button>

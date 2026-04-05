@@ -699,58 +699,58 @@ export function StudioMediaRoom({
             title="Not connected"
             videoTrack={null}
           />
-          <div className="border border-white/10 bg-white/6 px-4 py-2 text-[11px] uppercase tracking-[0.3em] text-white/55">
+          <div className="paper-pill">
             {busy === "connect" ? "Connecting" : "Ready"}
           </div>
           <div className="flex flex-wrap justify-center gap-3">
-            <Button className="h-12 w-auto bg-[#b44f1f] px-6 text-white hover:bg-[#c45c2a]" disabled={busy === "connect"} onClick={() => void connectRoom()}>
+            <Button className="h-12 w-auto px-6" disabled={busy === "connect"} onClick={() => void connectRoom()}>
               {busy === "connect" ? "Entering..." : connectLabel}
             </Button>
-            <Button className="h-12 bg-white/8 px-5 text-white hover:bg-white/12" disabled={busy === "preview"} tone="ghost" onClick={() => void ensureLocalPreview(preferences.videoInputId, true)}>
+            <Button className="h-12 px-5" disabled={busy === "preview"} tone="ghost" onClick={() => void ensureLocalPreview(preferences.videoInputId, true)}>
               {busy === "preview" ? "Loading preview..." : "Preview camera"}
             </Button>
             {preflightHref ? (
               <Link href={preflightHref}>
-                <Button className="h-12 bg-white/8 px-5 text-white hover:bg-white/12" tone="ghost">
+                <Button className="h-12 px-5" tone="ghost">
                   Check devices
                 </Button>
               </Link>
             ) : null}
           </div>
-          <div className="flex flex-wrap justify-center gap-4 text-[11px] text-white/42">
+          <div className="flex flex-wrap justify-center gap-4 text-[11px] text-[var(--muted)]">
             <span>{selectedMicrophone}</span>
             <span>{selectedCamera}</span>
           </div>
-          {error ? <div className="border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs text-red-100">{error}</div> : null}
+          {error ? <div className="rounded-[12px] border border-[rgba(199,63,50,0.2)] bg-[rgba(199,63,50,0.08)] px-4 py-2 text-xs text-[var(--danger)]">{error}</div> : null}
         </div>
       );
     }
 
     return (
-      <Card className={clsx("space-y-6", isDock && "border-white/8 bg-[#0f131a] text-white shadow-none")}>
+      <Card className={clsx("space-y-6", isDock && "bg-[var(--surface-muted)] shadow-none")}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className={clsx("text-xs uppercase tracking-[0.35em] text-frame/55", isDock && "text-white/40")}>Studio entry</p>
-            <h2 className={clsx("mt-3 text-3xl font-semibold text-ink", isDock && "text-white")}>{title}</h2>
-            <p className={clsx("mt-3 max-w-3xl text-[var(--muted)]", isDock && "text-white/58")}>{description}</p>
+            <p className="paper-kicker">Studio entry</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-[-0.75px] text-[var(--text)]">{title}</h2>
+            <p className="mt-3 max-w-3xl text-[var(--muted)]">{description}</p>
           </div>
-          <div className={clsx("rounded-3xl border border-[var(--border)] bg-white px-5 py-4", isDock && "border-white/10 bg-white/6")}>
-            <p className={clsx("text-xs uppercase tracking-[0.2em] text-frame/55", isDock && "text-white/42")}>Status</p>
-            <p className={clsx("mt-2 text-lg font-semibold text-ink", isDock && "text-white")}>{busy === "connect" ? "Connecting..." : "Ready to enter"}</p>
+          <div className="paper-panel-muted px-5 py-4">
+            <p className="paper-kicker">Status</p>
+            <p className="mt-2 text-lg font-semibold text-[var(--text)]">{busy === "connect" ? "Connecting..." : "Ready to enter"}</p>
           </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-3">
-          <MetricCard label="Microphone preset" tone={isDock ? "studio" : "default"} value={selectedMicrophone} />
-          <MetricCard label="Camera preset" tone={isDock ? "studio" : "default"} value={selectedCamera} />
-          <MetricCard label="Room state" tone={isDock ? "studio" : "default"} value={formatConnectionState(connectionState)} />
+          <MetricCard label="Microphone preset" value={selectedMicrophone} />
+          <MetricCard label="Camera preset" value={selectedCamera} />
+          <MetricCard label="Room state" value={formatConnectionState(connectionState)} />
         </div>
 
         {error ? (
-          <div className={clsx("rounded-3xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700", isDock && "border-red-500/30 bg-red-500/10 text-red-100")}>{error}</div>
+          <div className="rounded-[12px] border border-[rgba(199,63,50,0.2)] bg-[rgba(199,63,50,0.08)] px-4 py-3 text-sm text-[var(--danger)]">{error}</div>
         ) : null}
 
-        <div className={clsx("overflow-hidden rounded-3xl border border-[var(--border)] bg-frame", isDock && "border-white/10 bg-[#121722]")}>
+        <div className="paper-video overflow-hidden rounded-[16px]">
           <div className="relative aspect-video">
             {previewStream ? (
               <video
@@ -768,7 +768,7 @@ export function StudioMediaRoom({
                 }}
               />
             ) : (
-              <div className={clsx("flex h-full items-center justify-center px-6 text-center text-sm font-medium text-white/80", isDock && "text-white/58")}>
+              <div className="flex h-full items-center justify-center px-6 text-center text-sm font-medium text-[var(--muted)]">
                 Preview your camera here before joining the room.
               </div>
             )}
@@ -784,7 +784,7 @@ export function StudioMediaRoom({
           </Button>
           {preflightHref ? (
             <Link href={preflightHref}>
-              <Button className={clsx(isDock && "bg-white/8 text-white hover:bg-white/12")} tone="ghost">Check devices</Button>
+              <Button tone="ghost">Check devices</Button>
             </Link>
           ) : null}
         </div>
@@ -802,7 +802,7 @@ export function StudioMediaRoom({
           title={connectedParticipant?.displayName ?? "You"}
           videoTrack={localScreenTrack ?? localCameraTrack}
         />
-        <div className="border border-white/10 bg-white/6 px-4 py-2 text-[11px] uppercase tracking-[0.3em] text-white/55">
+        <div className="paper-pill">
           {formatConnectionState(connectionState)}
         </div>
 
@@ -810,8 +810,8 @@ export function StudioMediaRoom({
           <Button
             aria-label={isTrackEnabled(roomInstance, Track.Source.Microphone) ? "Mute microphone" : "Unmute microphone"}
             className={clsx(
-              "h-12 w-12 p-0 text-white",
-              isTrackEnabled(roomInstance, Track.Source.Microphone) ? "bg-white/10 hover:bg-white/14" : "bg-[#b44f1f] hover:bg-[#c45c2a]"
+              "h-12 w-12 p-0",
+              isTrackEnabled(roomInstance, Track.Source.Microphone) ? "" : "border-transparent bg-[var(--accent)] text-white hover:bg-[var(--accent-active)]"
             )}
             disabled={!roomInstance || busy === "microphone"}
             tone="ghost"
@@ -823,8 +823,8 @@ export function StudioMediaRoom({
           <Button
             aria-label={isTrackEnabled(roomInstance, Track.Source.Camera) ? "Turn camera off" : "Turn camera on"}
             className={clsx(
-              "h-12 w-12 p-0 text-white",
-              isTrackEnabled(roomInstance, Track.Source.Camera) ? "bg-white/10 hover:bg-white/14" : "bg-[#b44f1f] hover:bg-[#c45c2a]"
+              "h-12 w-12 p-0",
+              isTrackEnabled(roomInstance, Track.Source.Camera) ? "" : "border-transparent bg-[var(--accent)] text-white hover:bg-[var(--accent-active)]"
             )}
             disabled={!roomInstance || busy === "camera"}
             tone="ghost"
@@ -835,7 +835,7 @@ export function StudioMediaRoom({
           </Button>
           <Button
             aria-label={localScreenTrack ? "Stop screen share" : "Share screen"}
-            className={clsx("h-12 w-12 p-0 text-white", localScreenTrack ? "bg-[#b44f1f] hover:bg-[#c45c2a]" : "bg-white/10 hover:bg-white/14")}
+            className={clsx("h-12 w-12 p-0", localScreenTrack ? "border-transparent bg-[var(--accent)] text-white hover:bg-[var(--accent-active)]" : "")}
             disabled={!roomInstance || busy === "screen"}
             tone="ghost"
             onClick={() => void toggleScreenShare()}
@@ -846,7 +846,7 @@ export function StudioMediaRoom({
           {!canPlaybackAudio && roomInstance ? (
             <Button
               aria-label="Enable room audio"
-              className="h-12 w-12 bg-white/10 p-0 text-white hover:bg-white/14"
+              className="h-12 w-12 p-0"
               disabled={busy === "audio"}
               tone="ghost"
               onClick={() => void startAudioPlayback()}
@@ -859,7 +859,7 @@ export function StudioMediaRoom({
             <Link href={preflightHref}>
               <Button
                 aria-label="Open device setup"
-                className="h-12 w-12 bg-white/10 p-0 text-white hover:bg-white/14"
+                className="h-12 w-12 p-0"
                 tone="ghost"
                 title="Open device setup"
               >
@@ -869,7 +869,7 @@ export function StudioMediaRoom({
           ) : null}
           <Button
             aria-label="Disconnect"
-            className="h-12 w-12 bg-white/10 p-0 text-white hover:bg-white/14"
+            className="h-12 w-12 p-0"
             disabled={!roomInstance || busy === "disconnect"}
             tone="ghost"
             onClick={() => void disconnectRoom()}
@@ -879,68 +879,68 @@ export function StudioMediaRoom({
           </Button>
         </div>
 
-        <div className="flex flex-wrap justify-center gap-4 text-[11px] text-white/42">
+        <div className="flex flex-wrap justify-center gap-4 text-[11px] text-[var(--muted)]">
           <span>{selectedMicrophone}</span>
           <span>{selectedCamera}</span>
           <span>{remoteParticipants.length} guests</span>
         </div>
 
-        {error ? <div className="border border-red-500/30 bg-red-500/10 px-4 py-2 text-xs text-red-100">{error}</div> : null}
+        {error ? <div className="rounded-[12px] border border-[rgba(199,63,50,0.2)] bg-[rgba(199,63,50,0.08)] px-4 py-2 text-xs text-[var(--danger)]">{error}</div> : null}
       </div>
     );
   }
 
   if (variant === "dock") {
     return (
-      <Card className="space-y-5 border-white/8 bg-[#0f131a] text-white shadow-none">
+      <Card className="space-y-5 bg-[var(--surface-muted)] shadow-none">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-white/40">Studio transport</p>
-            <h2 className="mt-2 text-2xl font-semibold text-white">{title}</h2>
-            <p className="mt-2 text-sm text-white/58">{description}</p>
+            <p className="paper-kicker">Studio transport</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-[-0.5px] text-[var(--text)]">{title}</h2>
+            <p className="mt-2 text-sm text-[var(--muted)]">{description}</p>
           </div>
-          <div className="rounded-3xl border border-white/10 bg-white/6 px-4 py-3 text-right">
-            <p className="text-xs uppercase tracking-[0.2em] text-white/42">State</p>
-            <p className="mt-1 text-sm font-semibold text-white">{formatConnectionState(connectionState)}</p>
+          <div className="paper-panel-muted px-4 py-3 text-right">
+            <p className="paper-kicker">State</p>
+            <p className="mt-1 text-sm font-semibold text-[var(--text)]">{formatConnectionState(connectionState)}</p>
           </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <MetricCard label="Mic" tone="studio" value={isTrackEnabled(roomInstance, Track.Source.Microphone) ? "Live" : "Muted"} />
-          <MetricCard label="Camera" tone="studio" value={isTrackEnabled(roomInstance, Track.Source.Camera) ? "Live" : "Off"} />
-          <MetricCard label="Guests" tone="studio" value={String(remoteParticipants.length)} />
+          <MetricCard label="Mic" value={isTrackEnabled(roomInstance, Track.Source.Microphone) ? "Live" : "Muted"} />
+          <MetricCard label="Camera" value={isTrackEnabled(roomInstance, Track.Source.Camera) ? "Live" : "Off"} />
+          <MetricCard label="Guests" value={String(remoteParticipants.length)} />
         </div>
 
         <div className="flex flex-wrap gap-3">
-          <Button className="bg-white/8 text-white hover:bg-white/12" disabled={!roomInstance || busy === "microphone"} tone="ghost" onClick={() => void toggleMicrophone()}>
+          <Button disabled={!roomInstance || busy === "microphone"} tone="ghost" onClick={() => void toggleMicrophone()}>
             {busy === "microphone"
               ? "Updating mic..."
               : isTrackEnabled(roomInstance, Track.Source.Microphone)
                 ? "Mute mic"
                 : "Unmute mic"}
           </Button>
-          <Button className="bg-white/8 text-white hover:bg-white/12" disabled={!roomInstance || busy === "camera"} tone="ghost" onClick={() => void toggleCamera()}>
+          <Button disabled={!roomInstance || busy === "camera"} tone="ghost" onClick={() => void toggleCamera()}>
             {busy === "camera"
               ? "Updating camera..."
               : isTrackEnabled(roomInstance, Track.Source.Camera)
                 ? "Camera off"
                 : "Camera on"}
           </Button>
-          <Button className="bg-white/8 text-white hover:bg-white/12" disabled={!roomInstance || busy === "screen"} tone="ghost" onClick={() => void toggleScreenShare()}>
+          <Button disabled={!roomInstance || busy === "screen"} tone="ghost" onClick={() => void toggleScreenShare()}>
             {busy === "screen" ? "Updating share..." : localScreenTrack ? "Stop share" : "Share screen"}
           </Button>
           {!canPlaybackAudio && roomInstance ? (
-            <Button className="bg-white/8 text-white hover:bg-white/12" disabled={busy === "audio"} tone="ghost" onClick={() => void startAudioPlayback()}>
+            <Button disabled={busy === "audio"} tone="ghost" onClick={() => void startAudioPlayback()}>
               {busy === "audio" ? "Enabling audio..." : "Enable room audio"}
             </Button>
           ) : null}
-          <Button className="bg-white/14 text-white hover:bg-white/18" disabled={!roomInstance || busy === "disconnect"} tone="secondary" onClick={() => void disconnectRoom()}>
+          <Button disabled={!roomInstance || busy === "disconnect"} tone="secondary" onClick={() => void disconnectRoom()}>
             {busy === "disconnect" ? "Disconnecting..." : "Disconnect"}
           </Button>
         </div>
 
         {error ? (
-          <div className="rounded-3xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-100">{error}</div>
+          <div className="rounded-[12px] border border-[rgba(199,63,50,0.2)] bg-[rgba(199,63,50,0.08)] px-4 py-3 text-sm text-[var(--danger)]">{error}</div>
         ) : null}
 
         <DockPreviewCard
@@ -952,7 +952,7 @@ export function StudioMediaRoom({
         />
 
         <div className="grid gap-4 md:grid-cols-2">
-          <Select className="border-white/10 bg-[#151922] text-white" label="Microphone" value={preferences.audioInputId ?? ""} onChange={(event) => void updateAudioInput(event.target.value)}>
+          <Select label="Microphone" value={preferences.audioInputId ?? ""} onChange={(event) => void updateAudioInput(event.target.value)}>
             <option value="">System default</option>
             {devices.audioInputs.map((device, index) => (
               <option key={device.deviceId || `${device.kind}-${index}`} value={device.deviceId}>
@@ -960,7 +960,7 @@ export function StudioMediaRoom({
               </option>
             ))}
           </Select>
-          <Select className="border-white/10 bg-[#151922] text-white" label="Camera" value={preferences.videoInputId ?? ""} onChange={(event) => void updateVideoInput(event.target.value)}>
+          <Select label="Camera" value={preferences.videoInputId ?? ""} onChange={(event) => void updateVideoInput(event.target.value)}>
             <option value="">System default</option>
             {devices.videoInputs.map((device, index) => (
               <option key={device.deviceId || `${device.kind}-${index}`} value={device.deviceId}>
@@ -976,8 +976,8 @@ export function StudioMediaRoom({
   return (
     <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
       <Card>
-        <p className="text-xs uppercase tracking-[0.35em] text-frame/55">Live media room</p>
-        <h2 className="mt-3 text-3xl font-semibold text-ink">{title}</h2>
+        <p className="paper-kicker">Live media room</p>
+        <h2 className="mt-3 text-3xl font-bold tracking-[-0.75px] text-[var(--text)]">{title}</h2>
         <p className="mt-4 max-w-3xl text-[var(--muted)]">{description}</p>
 
         <div className="mt-6 grid gap-4 md:grid-cols-4">
@@ -1015,7 +1015,7 @@ export function StudioMediaRoom({
           ) : null}
         </div>
 
-        {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
+        {error ? <p className="mt-4 text-sm text-[var(--danger)]">{error}</p> : null}
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <Select label="Microphone" value={preferences.audioInputId ?? ""} onChange={(event) => void updateAudioInput(event.target.value)}>
@@ -1038,7 +1038,7 @@ export function StudioMediaRoom({
       </Card>
 
       <Card>
-        <p className="text-xs uppercase tracking-[0.35em] text-frame/55">Published feeds</p>
+        <p className="paper-kicker">Published feeds</p>
         <div className="mt-6 space-y-4">
           <MediaTrackTile
             audioTrack={localAudioTrack}
@@ -1063,7 +1063,7 @@ export function StudioMediaRoom({
               ))}
             </div>
           ) : (
-            <div className="rounded-3xl border border-dashed border-[var(--border)] bg-white/70 p-4 text-sm text-[var(--muted)]">
+            <div className="rounded-[12px] border border-dashed border-[var(--line)] bg-[var(--surface-muted)] p-4 text-sm text-[var(--muted)]">
               Remote cameras and screen shares will appear here once other guests or producers join the room.
             </div>
           )}
@@ -1075,23 +1075,15 @@ export function StudioMediaRoom({
 
 function MetricCard({
   label,
-  tone = "default",
   value
 }: {
   label: string;
-  tone?: "default" | "studio";
   value: string;
 }) {
   return (
-    <div
-      className={clsx(
-        "rounded-3xl border p-4",
-        tone === "default" && "border-[var(--border)] bg-white",
-        tone === "studio" && "border-white/8 bg-[#121722]"
-      )}
-    >
-      <p className={clsx("text-xs uppercase tracking-[0.2em] text-frame/55", tone === "studio" && "text-white/42")}>{label}</p>
-      <p className={clsx("mt-2 text-lg font-semibold text-ink", tone === "studio" && "text-white")}>{value}</p>
+    <div className="paper-panel-muted p-4">
+      <p className="paper-kicker">{label}</p>
+      <p className="mt-2 text-lg font-semibold text-[var(--text)]">{value}</p>
     </div>
   );
 }
@@ -1142,22 +1134,22 @@ function DockPreviewCard({
   }, [previewStream, videoTrack]);
 
   return (
-    <div className="w-full max-w-[320px] overflow-hidden rounded-[22px] border border-white/10 bg-[#121722]">
-      <div className="relative aspect-video bg-[linear-gradient(180deg,#1c2330_0%,#10151c_100%)]">
-        <div className="absolute left-3 top-3 z-10 rounded-full bg-black/35 px-2.5 py-1 text-[10px] uppercase tracking-[0.25em] text-white/72">
+    <div className="paper-panel w-full max-w-[320px] overflow-hidden rounded-[16px]">
+      <div className="relative aspect-video bg-[linear-gradient(180deg,#e5dfd7_0%,#d2cbc2_100%)]">
+        <div className="absolute left-3 top-3 z-10 rounded-full bg-[rgba(255,255,255,0.82)] px-2.5 py-1 text-[10px] uppercase tracking-[0.25em] text-[var(--muted)]">
           {label}
         </div>
         {videoTrack || previewStream ? (
           <video ref={videoRef} autoPlay className="h-full w-full object-cover" muted playsInline />
         ) : (
-          <div className="flex h-full items-center justify-center px-6 text-center text-sm text-white/58">
+          <div className="flex h-full items-center justify-center px-6 text-center text-sm text-[var(--muted)]">
             Enter the studio to start your camera preview.
           </div>
         )}
       </div>
       <div className="px-4 py-3">
-        <p className="text-sm font-semibold text-white">{title}</p>
-        <p className="mt-1 text-xs text-white/50">{subtitle}</p>
+        <p className="text-sm font-semibold text-[var(--text)]">{title}</p>
+        <p className="mt-1 text-xs text-[var(--muted)]">{subtitle}</p>
       </div>
     </div>
   );

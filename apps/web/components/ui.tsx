@@ -12,10 +12,13 @@ export function Button(
   return (
     <button
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-[4px] border px-4 py-2.5 text-sm font-medium transition",
-        tone === "primary" && "border-frame bg-frame text-white hover:bg-ink",
-        tone === "secondary" && "border-[var(--border)] bg-white text-ink hover:bg-[#f4f6f8]",
-        tone === "ghost" && "border-[var(--border)] bg-transparent text-ink hover:bg-[#f4f6f8]",
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-[4px] border px-4 py-2 text-[15px] font-semibold transition duration-150 ease-out disabled:cursor-not-allowed disabled:opacity-50",
+        tone === "primary" &&
+          "border-transparent bg-[var(--accent)] text-white hover:bg-[var(--accent-active)] active:scale-[0.98]",
+        tone === "secondary" &&
+          "border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--surface-muted)] active:scale-[0.98]",
+        tone === "ghost" &&
+          "border-[var(--line)] bg-transparent text-[var(--text)] hover:bg-[var(--surface-muted)] active:scale-[0.98]",
         className
       )}
       {...rest}
@@ -24,7 +27,7 @@ export function Button(
 }
 
 export function Card({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={clsx("rounded-[6px] border border-[var(--border)] bg-[var(--panel)] p-6 shadow-panel", className)}>{children}</div>;
+  return <div className={clsx("paper-panel p-6", className)}>{children}</div>;
 }
 
 export function Field(
@@ -34,11 +37,11 @@ export function Field(
 ) {
   const { label, className, ...rest } = props;
   return (
-    <label className="flex flex-col gap-2 text-sm text-[var(--muted)]">
-      <span>{label}</span>
+    <label className="flex flex-col gap-2">
+      <span className="text-[14px] font-medium text-[var(--muted)]">{label}</span>
       <input
         className={clsx(
-          "rounded-[4px] border border-[var(--border)] bg-[#fbfbfc] px-4 py-3 text-sm text-ink outline-none transition focus:border-frame",
+          "rounded-[4px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-[15px] text-[var(--text)] outline-none transition placeholder:text-[var(--muted-soft)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[rgba(9,127,232,0.12)]",
           className
         )}
         {...rest}
@@ -54,11 +57,11 @@ export function Select(
 ) {
   const { label, className, children, ...rest } = props;
   return (
-    <label className="flex flex-col gap-2 text-sm text-[var(--muted)]">
-      <span>{label}</span>
+    <label className="flex flex-col gap-2">
+      <span className="text-[14px] font-medium text-[var(--muted)]">{label}</span>
       <select
         className={clsx(
-          "rounded-[4px] border border-[var(--border)] bg-[#fbfbfc] px-4 py-3 text-sm text-ink outline-none transition focus:border-frame",
+          "rounded-[4px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-[15px] text-[var(--text)] outline-none transition focus:border-[var(--accent)] focus:ring-2 focus:ring-[rgba(9,127,232,0.12)]",
           className
         )}
         {...rest}
@@ -76,11 +79,11 @@ export function TextArea(
 ) {
   const { label, className, ...rest } = props;
   return (
-    <label className="flex flex-col gap-2 text-sm text-[var(--muted)]">
-      <span>{label}</span>
+    <label className="flex flex-col gap-2">
+      <span className="text-[14px] font-medium text-[var(--muted)]">{label}</span>
       <textarea
         className={clsx(
-          "min-h-28 rounded-[4px] border border-[var(--border)] bg-[#fbfbfc] px-4 py-3 text-sm text-ink outline-none transition focus:border-frame",
+          "min-h-28 rounded-[4px] border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5 text-[15px] text-[var(--text)] outline-none transition placeholder:text-[var(--muted-soft)] focus:border-[var(--accent)] focus:ring-2 focus:ring-[rgba(9,127,232,0.12)]",
           className
         )}
         {...rest}
@@ -90,5 +93,5 @@ export function TextArea(
 }
 
 export function Badge({ children }: { children: React.ReactNode }) {
-  return <span className="inline-flex rounded-[4px] bg-[#eef1f4] px-3 py-1 text-xs font-medium text-frame">{children}</span>;
+  return <span className="paper-pill">{children}</span>;
 }

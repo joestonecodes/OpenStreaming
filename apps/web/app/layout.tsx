@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Mono, Inter } from "next/font/google";
 
 import { SessionProvider } from "@/lib/session";
 
 import "./globals.css";
 
-const display = Space_Grotesk({
+const sans = Inter({
   subsets: ["latin"],
-  variable: "--font-display"
+  variable: "--font-sans"
 });
 
 const mono = IBM_Plex_Mono({
@@ -23,8 +23,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${mono.variable}`}>
-      <body className="font-[var(--font-display)]">
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body className="font-[var(--font-sans)]">
         <SessionProvider>{children}</SessionProvider>
       </body>
     </html>

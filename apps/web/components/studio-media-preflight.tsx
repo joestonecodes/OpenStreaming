@@ -260,16 +260,16 @@ export function StudioMediaPreflight({
   return (
     <div className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
       <Card>
-        <p className="text-xs uppercase tracking-[0.35em] text-frame/55">Studio preflight</p>
-        <h1 className="mt-3 text-4xl font-semibold text-ink">{title}</h1>
+        <p className="paper-kicker">Studio preflight</p>
+        <h1 className="mt-3 text-4xl font-bold tracking-[-1px] text-[var(--text)]">{title}</h1>
         <p className="mt-4 max-w-3xl text-[var(--muted)]">{description}</p>
 
-        <div className="mt-8 overflow-hidden rounded-[28px] border border-[var(--border)] bg-frame shadow-panel">
+        <div className="paper-video mt-8 overflow-hidden rounded-[16px]">
           <div className="relative aspect-video">
             {activeVideoTrack ? (
               <video ref={videoRef} autoPlay className="h-full w-full object-cover" muted playsInline />
             ) : (
-              <div className="flex h-full items-center justify-center px-6 text-center text-sm font-medium text-white/80">
+              <div className="flex h-full items-center justify-center px-6 text-center text-sm font-medium text-[var(--muted)]">
                 Camera preview unavailable. You can still continue with audio-only or screen sharing later.
               </div>
             )}
@@ -285,7 +285,7 @@ export function StudioMediaPreflight({
       </Card>
 
       <Card>
-        <p className="text-xs uppercase tracking-[0.35em] text-frame/55">Device routing</p>
+        <p className="paper-kicker">Device routing</p>
         <div className="mt-6 space-y-4">
           <Select label="Microphone" value={preferences.audioInputId ?? ""} onChange={(event) => void updateAudioInput(event.target.value)}>
             <option value="">System default</option>
@@ -304,13 +304,13 @@ export function StudioMediaPreflight({
             ))}
           </Select>
 
-          <div className="rounded-3xl border border-[var(--border)] bg-white p-4">
-            <p className="text-xs uppercase tracking-[0.2em] text-frame/55">Current selection</p>
-            <p className="mt-3 text-sm font-medium text-ink">{selectedAudioLabel}</p>
-            <p className="mt-2 text-sm font-medium text-ink">{selectedVideoLabel}</p>
+          <div className="paper-panel-muted p-4">
+            <p className="paper-kicker">Current selection</p>
+            <p className="mt-3 text-sm font-medium text-[var(--text)]">{selectedAudioLabel}</p>
+            <p className="mt-2 text-sm font-medium text-[var(--text)]">{selectedVideoLabel}</p>
           </div>
 
-          {error ? <p className="text-sm text-red-600">{error}</p> : null}
+          {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
 
           <div className="flex flex-wrap gap-3">
             <Button disabled={busy === "devices"} tone="ghost" onClick={() => void runDeviceCheck(preferences)}>
@@ -337,9 +337,9 @@ function StatusCard({
   value: string;
 }) {
   return (
-    <div className="rounded-3xl border border-[var(--border)] bg-white p-4">
-      <p className="text-xs uppercase tracking-[0.2em] text-frame/55">{label}</p>
-      <p className={`mt-2 text-lg font-semibold ${tone === "good" ? "text-emerald-700" : "text-amber-700"}`}>{value}</p>
+    <div className="paper-panel-muted p-4">
+      <p className="paper-kicker">{label}</p>
+      <p className={`mt-2 text-lg font-semibold ${tone === "good" ? "text-[var(--good)]" : "text-[var(--warn)]"}`}>{value}</p>
     </div>
   );
 }
