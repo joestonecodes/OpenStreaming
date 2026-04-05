@@ -18,12 +18,23 @@ type Props = {
   description: string;
   fetchMediaSession: () => Promise<StudioMediaSessionResponse>;
   initialPreferences?: MediaPreferences;
+  onPublishedFeedsChange?: (feeds: StudioMediaFeed[]) => void;
   onPreferencesChange?: (preferences: MediaPreferences) => Promise<void> | void;
   onSnapshot?: (snapshot: StudioSnapshot) => void;
   preflightHref?: string;
   snapshot?: StudioSnapshot | null;
   title: string;
   variant?: "controlDock" | "dock" | "full";
+};
+
+export type StudioMediaFeed = {
+  audioTrack: Track | null;
+  isLocal: boolean;
+  participantId: string | null;
+  previewStream?: MediaStream | null;
+  subtitle: string;
+  title: string;
+  videoTrack: Track | null;
 };
 
 type DeviceState = {
@@ -97,6 +108,7 @@ export function StudioMediaRoom({
   description,
   fetchMediaSession,
   initialPreferences,
+  onPublishedFeedsChange,
   onPreferencesChange,
   onSnapshot,
   preflightHref,
@@ -549,6 +561,7 @@ export function StudioMediaRoom({
       return {
         id: participant.identity,
         audioTrack,
+        participantId: snapshotParticipant?.id ?? extractParticipantId(participant.identity) ?? null,
         subtitle: subtitleParts.join(" / "),
         title: snapshotParticipant?.displayName ?? participant.name ?? participant.identity,
         videoTrack: screenTrack ?? videoTrack
@@ -556,7 +569,7 @@ export function StudioMediaRoom({
     })
     .sort((left, right) => left.title.localeCompare(right.title));
 
-  const localSubtitleParts = [];
+  const localSubtitleParts: string[] = [];
   if (localSnapshotParticipant) {
     localSubtitleParts.push(formatStudioEnum(localSnapshotParticipant.role));
     localSubtitleParts.push(formatStudioEnum(localSnapshotParticipant.state));
@@ -564,6 +577,61 @@ export function StudioMediaRoom({
   if (localScreenTrack) {
     localSubtitleParts.push("Screen share live");
   }
+
+  useEffect(() => {
+    if (!onPublishedFeedsChange) {
+      return;
+    }
+
+    const feeds: StudioMediaFeed[] = [];
+
+    if (connectedParticipant || previewStream || localCameraTrack || localScreenTrack) {
+      feeds.push({
+        audioTrack: localAudioTrack,
+        isLocal: true,
+        participantId: connectedParticipant?.id ?? localSnapshotParticipant?.id ?? null,
+        previewStream,
+        subtitle: localSubtitleParts.join(" / "),
+        title: connectedParticipant?.displayName ?? "You",
+        videoTrack: localScreenTrack ?? localCameraTrack
+      });
+    }
+
+    feeds.push(
+      ...remoteTiles.map((tile) => ({
+        audioTrack: tile.audioTrack,
+        isLocal: false,
+        participantId: tile.participantId,
+        previewStream: null,
+        subtitle: tile.subtitle,
+        title: tile.title,
+        videoTrack: tile.videoTrack
+      }))
+    );
+
+    onPublishedFeedsChange(feeds);
+  }, [
+    connectedParticipant?.displayName,
+    connectedParticipant?.id,
+    localAudioTrack,
+    localCameraTrack,
+    localScreenTrack,
+    localSnapshotParticipant?.id,
+    localSubtitleParts,
+    onPublishedFeedsChange,
+    previewStream,
+    remoteTiles
+  ]);
+
+  useEffect(() => {
+    if (!onPublishedFeedsChange) {
+      return;
+    }
+
+    return () => {
+      onPublishedFeedsChange([]);
+    };
+  }, [onPublishedFeedsChange]);
 
   if (!roomInstance) {
     if (variant === "controlDock") {

@@ -1,7 +1,7 @@
 import type { FastifyInstance } from "fastify";
 
 import { normalizeStudioStageSceneConfig } from "@openstream/shared";
-import { StudioLayout, StudioParticipantState, StudioRole, StudioStatus } from "@prisma/client";
+import { StudioLayout, StudioParticipantState, StudioRole, StudioRunDestinationState, StudioStatus } from "@prisma/client";
 import { z } from "zod";
 
 import type { AppContext } from "../types/context.js";
@@ -44,6 +44,10 @@ const participantParamsSchema = studioParamsSchema.extend({
   participantId: z.string().min(1)
 });
 
+const runOutputParamsSchema = studioParamsSchema.extend({
+  outputId: z.string().min(1)
+});
+
 const guestParticipantParamsSchema = z.object({
   participantId: z.string().min(1)
 });
@@ -81,6 +85,13 @@ const studioInviteSchema = z.object({
 const participantStateSchema = z.object({
   state: z.nativeEnum(StudioParticipantState),
   notes: z.string().max(240).optional().nullable()
+});
+
+const runOutputUpdateSchema = z.object({
+  state: z.nativeEnum(StudioRunDestinationState),
+  healthNote: z.string().max(240).optional().nullable(),
+  lastError: z.string().max(240).optional().nullable(),
+  retryCountDelta: z.number().int().min(0).max(10).optional()
 });
 
 const guestJoinSchema = z.object({
@@ -194,6 +205,83 @@ export async function registerStudioRoutes(app: FastifyInstance, context: AppCon
     return {
       currentRun: serializeStudioRun(await getCurrentStudioRun(context.prisma, studioId))
     };
+  });
+
+  app.post("/workspaces/:workspaceId/studios/:studioId/run/outputs/:outputId", async (request) => {
+    const { user, session } = await requireSessionUser(context, request);
+    requireCsrf(request, session.csrfToken);
+    const { workspaceId, studioId, outputId } = runOutputParamsSchema.parse(request.params);
+    await requireWorkspacePermission(context, user.id, workspaceId, "studio.manage");
+    await requireStudioForWorkspace(context, workspaceId, studioId);
+    const input = runOutputUpdateSchema.parse(request.body);
+
+    const openRun = await getCurrentStudioRun(context.prisma, studioId);
+    if (!openRun) {
+      throw new AppError("There is no active studio run to update.", 409);
+    }
+
+    const currentOutput = openRun.destinations.find((destination) => destination.id === outputId);
+    if (!currentOutput) {
+      throw new AppError("Run output not found.", 404);
+    }
+
+    const nextRetryCount = currentOutput.retryCount + (input.retryCountDelta ?? 0);
+    const nextHealthNote = input.healthNote === undefined ? defaultRunOutputHealthNote(input.state) : input.healthNote;
+    const nextLastError =
+      input.lastError !== undefined
+        ? input.lastError
+        : input.state === StudioRunDestinationState.FAILED
+          ? currentOutput.lastError ?? "Operator flagged a delivery problem."
+          : null;
+
+    await context.prisma.$transaction(async (tx) => {
+      await tx.studioRunDestination.update({
+        where: {
+          id: outputId
+        },
+        data: {
+          state: input.state,
+          healthNote: nextHealthNote,
+          lastError: nextLastError,
+          retryCount: nextRetryCount
+        }
+      });
+
+      await appendStudioRunEvent(tx, {
+        studioId,
+        actorId: user.id,
+        eventType: "output.state_changed",
+        message: describeRunOutputEventMessage(currentOutput.name, input.state, input.retryCountDelta ?? 0),
+        metadata: {
+          outputId,
+          retryCount: nextRetryCount,
+          state: input.state
+        }
+      });
+    });
+
+    await writeAuditLog(context, {
+      workspaceId,
+      actorId: user.id,
+      action: "studio.output_updated",
+      targetType: "studio_run_output",
+      targetId: outputId,
+      metadata: {
+        retryCount: nextRetryCount,
+        state: input.state
+      }
+    });
+
+    await dispatchWebhookEvent(context, workspaceId, "studio.updated", {
+      studioId,
+      action: "output_updated",
+      outputId,
+      retryCount: nextRetryCount,
+      state: input.state
+    });
+    await context.studioRealtime.broadcastStudio(studioId);
+
+    return serializeStudioSnapshot((await requireStudioForWorkspace(context, workspaceId, studioId)));
   });
 
   app.post("/workspaces/:workspaceId/studios/:studioId/media-session", async (request) => {
@@ -927,6 +1015,46 @@ async function requireStudioScene(context: AppContext, workspaceId: string, stud
 
 function humanizeStudioValue(value: string) {
   return value.toLowerCase().replaceAll("_", " ");
+}
+
+function defaultRunOutputHealthNote(state: StudioRunDestinationState) {
+  if (state === StudioRunDestinationState.LIVE) {
+    return "Streaming cleanly.";
+  }
+
+  if (state === StudioRunDestinationState.STANDBY) {
+    return "Standing by for live egress.";
+  }
+
+  if (state === StudioRunDestinationState.ENDED) {
+    return "Output ended.";
+  }
+
+  if (state === StudioRunDestinationState.FAILED) {
+    return "Attention required.";
+  }
+
+  return "Ready for rehearsal.";
+}
+
+function describeRunOutputEventMessage(name: string, state: StudioRunDestinationState, retryCountDelta: number) {
+  if (retryCountDelta > 0 && state !== StudioRunDestinationState.FAILED) {
+    return `${name} retried and moved to ${humanizeStudioValue(state)}.`;
+  }
+
+  if (state === StudioRunDestinationState.LIVE) {
+    return `${name} is now live.`;
+  }
+
+  if (state === StudioRunDestinationState.FAILED) {
+    return `${name} reported a delivery failure.`;
+  }
+
+  if (state === StudioRunDestinationState.ENDED) {
+    return `${name} ended.`;
+  }
+
+  return `${name} moved to ${humanizeStudioValue(state)}.`;
 }
 
 function readGuestToken(request: { headers: Record<string, unknown> }) {

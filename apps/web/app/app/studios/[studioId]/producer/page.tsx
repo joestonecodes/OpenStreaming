@@ -17,6 +17,18 @@ import { type StudioSnapshot, formatStudioEnum, studioSocketUrl } from "@/lib/st
 type Participant = StudioSnapshot["participants"][number];
 type Destination = { id: string; name: string; provider: string; rtmpUrl: string };
 type OutputState = "planned" | "scheduled" | "standby" | "available" | "ready" | "live" | "ended" | "failed";
+type RunOutputState = NonNullable<StudioSnapshot["currentRun"]>["outputs"][number]["state"];
+type ProducerOutput = {
+  id: string;
+  isRuntime: boolean;
+  lastError?: string | null;
+  name: string;
+  note: string;
+  provider: string;
+  retryCount?: number;
+  runtimeState?: RunOutputState;
+  state: OutputState;
+};
 
 const panel = "rounded-[24px] border border-white/8 bg-[#0f131a]";
 
@@ -57,7 +69,7 @@ function outputStateLabel(state: OutputState) {
   return "Available";
 }
 
-function mapRunOutputState(state: StudioSnapshot["currentRun"] extends null ? never : NonNullable<StudioSnapshot["currentRun"]>["outputs"][number]["state"]): OutputState {
+function mapRunOutputState(state: RunOutputState): OutputState {
   if (state === "READY") return "ready";
   if (state === "LIVE") return "live";
   if (state === "ENDED") return "ended";
@@ -85,16 +97,11 @@ function buildOutputs(
   destinations: Destination[],
   focusEvent: BroadcastEventSummary | null,
   studioStatus: StudioSnapshot["studio"]["status"]
-): Array<{
-  id: string;
-  name: string;
-  note: string;
-  provider: string;
-  state: OutputState;
-}> {
+): ProducerOutput[] {
   const mappedIds = new Set(focusEvent?.destinations.map((item) => item.destination.id) ?? []);
   const mapped = (focusEvent?.destinations ?? []).map((item) => ({
     id: item.destination.id,
+    isRuntime: false,
     name: item.destination.name,
     provider: item.destination.provider,
     note: studioStatus === "LIVE" ? "Mapped for the current show." : "Connected in the active event plan.",
@@ -105,6 +112,7 @@ function buildOutputs(
     .filter((destination) => !mappedIds.has(destination.id))
     .map((destination) => ({
       id: destination.id,
+      isRuntime: false,
       name: destination.name,
       provider: destination.provider,
       note: "Configured in the workspace and ready to route.",
@@ -254,6 +262,34 @@ export default function StudioProducerPage() {
     }
   }
 
+  async function updateOutput(
+    output: Extract<ProducerOutput, { isRuntime: true }> | ProducerOutput,
+    state: RunOutputState,
+    options?: {
+      healthNote?: string | null;
+      lastError?: string | null;
+      retryCountDelta?: number;
+    }
+  ) {
+    if (!output.isRuntime) {
+      return;
+    }
+
+    setBusy(`output:${output.id}:${state}`);
+    setError(null);
+
+    try {
+      await mutate(`/run/outputs/${output.id}`, {
+        state,
+        ...options
+      });
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : "Unable to update output state.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function saveMediaPreferences(nextPreferences: typeof mediaPreferences) {
     if (!session?.csrfToken || !session.user) return;
     await apiFetch("/auth/profile", {
@@ -309,12 +345,16 @@ export default function StudioProducerPage() {
   const focusEvent = pickFocusEvent(events.filter((event) => event.studioId === studioId));
   const outputs = currentRun?.outputs.length
     ? currentRun.outputs.map((output) => ({
-        id: output.id,
-        name: output.name,
-        provider: output.provider,
-        note: output.lastError ?? output.healthNote ?? "Runtime output is tracked for this run.",
-        state: mapRunOutputState(output.state)
-      }))
+      id: output.id,
+      isRuntime: true,
+      lastError: output.lastError,
+      name: output.name,
+      provider: output.provider,
+      note: output.lastError ?? output.healthNote ?? "Runtime output is tracked for this run.",
+      retryCount: output.retryCount,
+      runtimeState: output.state,
+      state: mapRunOutputState(output.state)
+    }))
     : buildOutputs(destinations, focusEvent, snapshot.studio.status);
 
   return (
@@ -442,7 +482,7 @@ export default function StudioProducerPage() {
               <div className={`${panel} p-5`}>
                 <p className="text-[11px] uppercase tracking-[0.35em] text-white/42">Outputs</p>
                 <div className="mt-3 space-y-3">
-                  {outputs.length ? outputs.slice(0, 4).map((output) => (
+                  {outputs.length ? outputs.map((output) => (
                     <div key={output.id} className="rounded-[18px] border border-white/8 bg-[#121722] p-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -452,6 +492,75 @@ export default function StudioProducerPage() {
                         <span className={`inline-flex rounded-full px-2.5 py-1 text-[11px] ${outputStateClass(output.state)}`}>{outputStateLabel(output.state)}</span>
                       </div>
                       <p className="mt-2 text-sm text-white/55">{output.note}</p>
+                      {output.isRuntime ? (
+                        <>
+                          <div className="mt-3 flex flex-wrap gap-2 text-[11px] text-white/45">
+                            <span>Retries {output.retryCount ?? 0}</span>
+                            <span>{output.runtimeState?.replaceAll("_", " ")}</span>
+                          </div>
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {output.runtimeState !== "LIVE" ? (
+                              <Button
+                                className="border-white/10 bg-white/8 px-3 text-white hover:bg-white/12"
+                                disabled={busy === `output:${output.id}:LIVE`}
+                                tone="ghost"
+                                onClick={() => void updateOutput(output, "LIVE", { healthNote: "Streaming cleanly.", lastError: null })}
+                              >
+                                Mark live
+                              </Button>
+                            ) : null}
+                            {output.runtimeState !== "STANDBY" ? (
+                              <Button
+                                className="border-white/10 bg-white/8 px-3 text-white hover:bg-white/12"
+                                disabled={busy === `output:${output.id}:STANDBY`}
+                                tone="ghost"
+                                onClick={() => void updateOutput(output, "STANDBY", { healthNote: "Standing by for live egress.", lastError: null })}
+                              >
+                                Standby
+                              </Button>
+                            ) : null}
+                            <Button
+                              className="border-white/10 bg-white/8 px-3 text-white hover:bg-white/12"
+                              disabled={busy === `output:${output.id}:STANDBY`}
+                              tone="ghost"
+                              onClick={() =>
+                                void updateOutput(output, "STANDBY", {
+                                  healthNote: "Retry requested from the producer console.",
+                                  lastError: null,
+                                  retryCountDelta: 1
+                                })
+                              }
+                            >
+                              Retry
+                            </Button>
+                            {output.runtimeState !== "FAILED" ? (
+                              <Button
+                                className="border-red-500/30 bg-red-500/10 px-3 text-red-100 hover:bg-red-500/16"
+                                disabled={busy === `output:${output.id}:FAILED`}
+                                tone="ghost"
+                                onClick={() =>
+                                  void updateOutput(output, "FAILED", {
+                                    healthNote: "Operator flagged a delivery problem.",
+                                    lastError: "Delivery check failed."
+                                  })
+                                }
+                              >
+                                Flag issue
+                              </Button>
+                            ) : null}
+                            {output.runtimeState !== "ENDED" ? (
+                              <Button
+                                className="border-white/10 bg-white/8 px-3 text-white hover:bg-white/12"
+                                disabled={busy === `output:${output.id}:ENDED`}
+                                tone="ghost"
+                                onClick={() => void updateOutput(output, "ENDED", { healthNote: "Output stopped from the producer console.", lastError: null })}
+                              >
+                                End
+                              </Button>
+                            ) : null}
+                          </div>
+                        </>
+                      ) : null}
                     </div>
                   )) : <p className="text-sm text-white/55">Configure outputs to show routing context here.</p>}
                 </div>
